@@ -35,6 +35,7 @@ export class StructureDetailEditComponent {
 	@ViewChild(StructureDetailEditFormComponent, {static: true}) structureEditForm!: StructureDetailEditFormComponent;
 	@Input() selectedClassUri?: string;
 	@Input() selectedDto!: SchemaClass | SchemaProperty;
+	@Input() readonly$: Observable<boolean> = of(false);
 	@Output() updateDto = new EventEmitter<SchemaClass | SchemaProperty>();
 
 	isEditMode = model<boolean>();
@@ -457,4 +458,7 @@ export class StructureDetailEditComponent {
 			maxCount: new FormControl([])
 		});
 	}
+}
+function of(arg0: boolean): Observable<boolean> {
+	throw new Error('Function not implemented.');
 }

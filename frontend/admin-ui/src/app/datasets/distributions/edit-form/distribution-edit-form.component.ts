@@ -170,13 +170,13 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	}
 
 	onSave(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.save.emit();
 		}
 	}
 
 	onSaveAndClose(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.saveAndClose.emit();
 		}
 	}

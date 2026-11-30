@@ -6,6 +6,7 @@ import {FormGroup} from '@angular/forms';
 import {FallbackPipe} from '../../../../../../shared/fallback/fallback.pipe';
 import {buildConceptIri} from 'src/app/shared/helper/iri-helpers';
 import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import {Observable, of} from 'rxjs';
 
 @Component({
 	selector: 'app-structure-detail-edit-form',
@@ -18,6 +19,7 @@ export class StructureDetailEditFormComponent {
 	@Input({required: true}) form!: FormGroup;
 	@Input() autoCompletItems: CatalogEntry[] = [];
 	@Input() hasMore = true;
+	@Input() readonly$: Observable<boolean> = of(false);
 	@Output() cancel: EventEmitter<void> = new EventEmitter();
 	@Output() saveAndClose: EventEmitter<void> = new EventEmitter();
 	@Output() save: EventEmitter<void> = new EventEmitter();

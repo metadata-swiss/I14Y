@@ -33,6 +33,7 @@
 			[(isEditMode)]="isEditMode"
 			[selectedDto]="selectedDto"
 			[selectedClassUri]="selectedClassUri"
+			[readonly$]="readonly$"
 			(updateDto)="updateDtoToGraph($event)"
 			#structureDetailEdit
 		></app-structure-detail-edit>

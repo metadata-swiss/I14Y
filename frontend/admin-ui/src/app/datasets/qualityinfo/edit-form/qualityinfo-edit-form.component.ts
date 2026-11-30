@@ -152,13 +152,13 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 	}
 
 	onSave(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.save.emit();
 		}
 	}
 
 	onSaveAndClose(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.saveAndClose.emit();
 		}
 	}
