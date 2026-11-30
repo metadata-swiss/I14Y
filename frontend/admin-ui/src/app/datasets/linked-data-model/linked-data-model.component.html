@@ -85,7 +85,9 @@
 	}
 	@if (!modelExists && !createModel) {
 		<div class="flex-centre-container">
-			<ob-file-upload [accept]="acceptedFileExtension" [class.disabled]="readonly ||  (cannotEdit$ | async)" (uploadEvent)="uploadsLinkedDataModel($event)"> </ob-file-upload>
+			@if	(!readonly) {
+				<ob-file-upload [accept]="acceptedFileExtension" [class.disabled]="(cannotEdit$ | async)" (uploadEvent)="uploadsLinkedDataModel($event)"> </ob-file-upload>
+			}
 		</div>
 		<h3 class="flex-centre-container">{{ "i18n.title.or" | translate }}</h3>
 		<div class="flex-centre-container">

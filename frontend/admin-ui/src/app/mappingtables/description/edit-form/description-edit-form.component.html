@@ -1,4 +1,5 @@
 ﻿<form [formGroup]="form">
+	@let readonly = readonly$ | async;
 	<div class="ob-flex">
 		<div class="ob-grow-6">
 			<h2>{{ "i18n.title.details" | translate }}</h2>
@@ -302,7 +303,7 @@
 						<input #importCsv type="file" hidden (change)="handleImport($event.target.files, importCsv, mappingRelationsDataFormatEnum.Csv)" accept=".csv" />
 						<button
 							id="importbutton"
-							[disabled]="!canImport()"
+							[disabled]="readonly || !canImport()"
 							mat-button
 							obButton="secondary"
 							#buttonMenuTrigger="matMenuTrigger"
@@ -328,7 +329,7 @@
 						obButton="secondary"
 						id="delete-all-mappingrelations"
 						(click)="deleteAllRelations()"
-						[disabled]="!mappingRelations || mappingRelations.length === 0"
+						[disabled]="readonly || !mappingRelations || mappingRelations.length === 0"
 					>
 						{{ "i18n.button.delete_all_entries" | translate }}
 						<mat-icon svgIcon="delete"></mat-icon>
@@ -357,7 +358,6 @@
 	</ng-container>
 
 	<div class="sticky">
-		@let readonly = readonly$ | async;
 		@if (form.dirty) {
 			<app-modal-dialog
 				id="description-cancel"
