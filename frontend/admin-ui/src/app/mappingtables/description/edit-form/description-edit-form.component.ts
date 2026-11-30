@@ -137,7 +137,10 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 		}
 
 		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 
 		if (!this.isVersionMode()) {
 			this.mappingTableService.pagedMappingRelationResult$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {

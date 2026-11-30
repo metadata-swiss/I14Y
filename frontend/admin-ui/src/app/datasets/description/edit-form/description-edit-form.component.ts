@@ -180,7 +180,10 @@ export class DescriptionEditFormComponent implements OnInit, OnChanges, OnDestro
 			});
 
 		this.readonly$ =this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => this.readonly = x);
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 		this.cannotEdit$ = this.allowActionService.childAllowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.actionType === AllowActionType.Edit)?.value),

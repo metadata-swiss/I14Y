@@ -62,7 +62,10 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 	ngOnInit(): void {
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => (this.currentLanguage = language.lang));
 		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x;
+		});
 		this.qualityInfoClient.getDefinition().subscribe(response => {
 			this.questions = response.result;
 

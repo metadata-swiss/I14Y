@@ -58,7 +58,7 @@ export class LinkedDataModelComponent implements OnInit {
 			}
 		});
 
-		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$), startWith(false));
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.allowActionService.load(this.datasetId, AllowActionResourceType.Dataset, true);
 		this.cannotEdit$ = this.allowActionService.allowActions$.pipe(
 			takeUntil(this.unsubscribe$),

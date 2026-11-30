@@ -112,7 +112,10 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 		this.initalizeAvailabilitiesAutocomplete();
 
 		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 
 		this.languages$ = this.vocabularyClient.getByIdentifier(this.languageCodes).pipe(map(response => response.result));
 		this.formatLanguages$ = this.languages$;

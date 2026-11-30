@@ -117,7 +117,10 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnInit, OnDe
 
 	ngOnInit() {
 		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 	}
 
 	ngAfterViewInit(): void {

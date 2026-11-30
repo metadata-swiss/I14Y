@@ -121,7 +121,10 @@ export class ConceptEditComponent implements OnInit, AfterViewInit, OnDestroy, D
 		});
 
 		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
-		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => this.readonly = x);
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && !this.isSaveDisabled;
+		});
 		this.from = this.route.snapshot.queryParams[NAV_PARAM_FROM];
 		this.mode = this.resolveMode();
 		this.updateSaveAndCloseTextKeys();
@@ -258,7 +261,7 @@ export class ConceptEditComponent implements OnInit, AfterViewInit, OnDestroy, D
 	}
 
 	onBeforeOpenDialog(): void {
-		this.cancelDialogConfig.enableSave = !this.isSaveDisabled;
+		this.cancelDialogConfig.enableSave = !this.readonly && !this.isSaveDisabled;
 
 		this.modalDialog.openDialog();
 	}
