@@ -28,11 +28,13 @@ export class ThemesSelectComponent implements OnInit, OnChanges, OnDestroy {
 	@Output() vocabulariesChange = new EventEmitter<string[]>();
 
 	cannotEdit$: Observable<boolean> = of<boolean>(true);
+	readonly$: Observable<boolean> = of(false);
 	rows: CatalogueTaxonomyRow[] = [];
 	currentLanguage: string;
 
 	private writingBack = false;
 	private cannotEdit = true;
+	private readonly: boolean = false;
 
 	private readonly unsubscribe$ = new Subject();
 	private readonly allowActionService = inject(AllowActionService);
@@ -53,10 +55,15 @@ export class ThemesSelectComponent implements OnInit, OnChanges, OnDestroy {
 
 	// Disable through the row controls to avoid competing [disabled] and [formControl] bindings.
 	private get isDisabled(): boolean {
-		return this.cannotEdit || !!this.control?.disabled;
+		return this.readonly || this.cannotEdit || !!this.control?.disabled;
 	}
 
 	ngOnInit() {
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x;
+			this.syncDisabled();
+		});
 		this.cannotEdit$ = this.allowActionService.childAllowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.actionType === AllowActionType.Edit)?.value),

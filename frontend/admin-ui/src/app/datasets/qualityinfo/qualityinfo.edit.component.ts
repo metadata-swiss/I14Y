@@ -25,6 +25,7 @@ import {DeactivationGuarded} from 'src/app/shared/deactivationguarded.interface'
 import {DialogComponent, DialogType, IDialogConfig} from 'src/app/shared/dialog/dialog.component';
 import {ResourceMapper} from 'src/app/shared/mappers/resourcemapper';
 import {DatasetService} from '../services/dataset.service';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-qualityinfo.edit',
@@ -59,7 +60,9 @@ export class QualityInfoEditComponent implements OnInit, AfterViewInit, OnDestro
 	});
 
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly client = inject(DatasetQualityInformationClient);
 	private readonly datasetService = inject(DatasetService);
 	private readonly dialog = inject(MatDialog);
@@ -80,6 +83,9 @@ export class QualityInfoEditComponent implements OnInit, AfterViewInit, OnDestro
 			this.currentLanguage = language.lang;
 			this.UpdateModalDialog();
 		});
+
+		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
+
 		const datasetId = this.route.snapshot.params.id;
 
 		if (this.mode === NAV_VALUE_EDIT) {
@@ -164,6 +170,10 @@ export class QualityInfoEditComponent implements OnInit, AfterViewInit, OnDestro
 				if (beforeunloadEvent) {
 					resolve(false);
 				} else {
+					if (this.readonly) {
+						this.cancelDialogConfig.enableSave = false;
+					}
+
 					const dialogRef = this.dialog.open(DialogComponent, {
 						data: this.cancelDialogConfig,
 						disableClose: true

@@ -15,7 +15,7 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Languages} from '../../../../../shared/ApplicationLanguage.enum';
 import {ObNotificationService} from '@oblique/oblique';
 import {ActivatedRoute} from '@angular/router';
-import {filter, map, Observable, Subject, switchMap, tap, EMPTY} from 'rxjs';
+import {filter, map, Observable, Subject, switchMap, tap, EMPTY, of} from 'rxjs';
 import {ArrayHelper} from 'src/app/shared/helper/array-helper';
 import {DialogComponent, DialogType} from 'src/app/shared/dialog/dialog.component';
 import {TranslateService} from '@ngx-translate/core';
@@ -458,7 +458,4 @@ export class StructureDetailEditComponent {
 			maxCount: new FormControl([])
 		});
 	}
-}
-function of(arg0: boolean): Observable<boolean> {
-	throw new Error('Function not implemented.');
 }
