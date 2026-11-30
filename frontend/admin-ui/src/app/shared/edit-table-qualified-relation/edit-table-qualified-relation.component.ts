@@ -27,7 +27,7 @@ import {
 	VocabularyEntry
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {map, shareReplay, takeUntil} from 'rxjs/operators';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {ActivatedRoute} from '@angular/router';
 import {URI_PATTERN} from 'src/app/app-constants';
@@ -50,7 +50,7 @@ export class EditTableQualifiedRelationComponent implements OnInit, AfterViewIni
 	public relationshipRole$: Observable<VocabularyEntry[]> | undefined;
 	public currentLanguage: string;
 	public datasetId: string | undefined;
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_HAD_ROLE = 'hadRole';
 	COLUMN_URI = 'uri';
@@ -122,9 +122,7 @@ export class EditTableQualifiedRelationComponent implements OnInit, AfterViewIni
 	}
 
 	ngOnInit() {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.datasetId = this.route.snapshot.params.id;
 
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => {

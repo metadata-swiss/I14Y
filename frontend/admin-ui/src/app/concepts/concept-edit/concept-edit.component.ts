@@ -20,7 +20,7 @@ import {
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {AbstractControl, UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {DialogComponent, DialogType, IDialogConfig} from '../../shared/dialog/dialog.component';
-import {Observable, Subject, takeUntil} from 'rxjs';
+import {Observable, of, Subject, takeUntil} from 'rxjs';
 import {Languages} from '../../shared/ApplicationLanguage.enum';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ObNotificationService} from '@oblique/oblique';
@@ -55,7 +55,7 @@ import {ConceptInputMapper} from 'src/app/shared/mappers/conceptinputmapper';
 import {IdentifierMapper} from 'src/app/shared/mappers/identifiermapper';
 import {AgentMapper} from 'src/app/shared/mappers/agentmapper';
 import {MultiIdentifiersValidator} from 'src/app/shared/validators/identifier-validator/multi-Identifiers.validator';
-import { AllowActionService } from 'src/app/services/allow.action.service';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-concept-edit',
@@ -77,7 +77,7 @@ export class ConceptEditComponent implements OnInit, AfterViewInit, OnDestroy, D
 	conceptType = ConceptType;
 	agents: IAgent[] = [];
 	publicationLevelInfo: PublicationLevelInfoModel | undefined;
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	cancelDialogConfig: IDialogConfig = {
 		showHeader: true,
@@ -93,8 +93,9 @@ export class ConceptEditComponent implements OnInit, AfterViewInit, OnDestroy, D
 	};
 
 	private saveDisabled: boolean = false;
+	private readonly: boolean = false;
 	private readonly unsubscribe$ = new Subject();
-	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;	
 
 	private readonly allowActionService = inject(AllowActionService);
 	private readonly usersClient = inject(UsersClient);
@@ -119,10 +120,8 @@ export class ConceptEditComponent implements OnInit, AfterViewInit, OnDestroy, D
 			this.updateSaveAndCloseTextKeys();
 		});
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
-
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => this.readonly = x);
 		this.from = this.route.snapshot.queryParams[NAV_PARAM_FROM];
 		this.mode = this.resolveMode();
 		this.updateSaveAndCloseTextKeys();

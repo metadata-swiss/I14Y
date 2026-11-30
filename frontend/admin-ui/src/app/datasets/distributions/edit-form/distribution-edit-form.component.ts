@@ -2,7 +2,7 @@ import {Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Ou
 import {AbstractControl, UntypedFormArray, UntypedFormGroup} from '@angular/forms';
 import {DcatDistributionModel, PublicationLevel, PublicationLevelInfoModel, VocabularyClient, VocabularyEntry} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {IDialogConfig} from 'src/app/shared/dialog/dialog.component';
 import {MatAccordion} from '@angular/material/expansion';
 import {map, startWith, takeUntil} from 'rxjs/operators';
@@ -61,7 +61,7 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	filteredAvailabilities$!: Observable<VocabularyEntry[]>;
 	languages$!: Observable<VocabularyEntry[]>;
 	formatLanguages$!: Observable<VocabularyEntry[]>;
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	formatConceptPageIri: string | undefined = undefined;
 	showAllLanguages: boolean;
@@ -78,6 +78,7 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	private readonly allAvailabilities: VocabularyEntry[] = [];
 	private readonly editingChildren: string[] = [];
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 	private hasUpdatedControls: boolean = false;
 	private readonly INVALID = 'INVALID';
 	private readonly languageCodes = 'Languages_Iso_639';
@@ -110,9 +111,8 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 		this.initalizePackagingFormatsAutocomplete();
 		this.initalizeAvailabilitiesAutocomplete();
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
 		this.languages$ = this.vocabularyClient.getByIdentifier(this.languageCodes).pipe(map(response => response.result));
 		this.formatLanguages$ = this.languages$;

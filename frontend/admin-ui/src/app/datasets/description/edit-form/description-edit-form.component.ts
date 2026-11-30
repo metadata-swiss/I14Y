@@ -61,7 +61,7 @@ export class DescriptionEditFormComponent implements OnInit, OnChanges, OnDestro
 	cannotLinkCatalogue$: Observable<boolean> = of<boolean>(true);
 	allowActionCreateMessageDetailCode$: Observable<string | undefined> = of(undefined);
 	defaultAllowActionCreateMessage$: Observable<string> = of('');
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	@Input()
 	public set agents(input: IAgent[]) {
@@ -110,6 +110,7 @@ export class DescriptionEditFormComponent implements OnInit, OnChanges, OnDestro
 	private readonly editingChildren: string[] = [];
 	private readonly _agents: IAgent[] = [];
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 	private hasUpdatedControls: boolean = false;
 
 	private readonly INVALID = 'INVALID';
@@ -178,9 +179,8 @@ export class DescriptionEditFormComponent implements OnInit, OnChanges, OnDestro
 				this.accessRightsConceptPageIri = iris[this.accessRights];
 			});
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ =this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => this.readonly = x);
 		this.cannotEdit$ = this.allowActionService.childAllowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.actionType === AllowActionType.Edit)?.value),

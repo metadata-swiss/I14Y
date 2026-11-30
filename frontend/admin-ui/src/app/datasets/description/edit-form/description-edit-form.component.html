@@ -757,6 +757,7 @@
 				{{ "i18n.button.cancel" | translate }}
 			</button>
 		}
+		@let readonly = readonly$ | async;
 		@if (isEditMode) {
 			<button
 				id="description-save"

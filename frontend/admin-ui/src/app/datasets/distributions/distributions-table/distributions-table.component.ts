@@ -58,7 +58,7 @@ export class DistributionsTableComponent extends SortableListViewComponent<DcatD
 	cannotEdit$: Observable<boolean> = of(true);
 	allowActionEditMessageDetailCode$: Observable<string | undefined> = of(undefined);
 	defaultAllowActionEditMessage$: Observable<string> = of('');
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 	
 
 	private readonly unsubscribe$ = new Subject();
@@ -87,9 +87,7 @@ export class DistributionsTableComponent extends SortableListViewComponent<DcatD
 			this.data = x.distributions ?? [];
 		});
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ =this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.allowActionService.load(this.datasetId, AllowActionResourceType.Dataset);
 		this.cannotEdit$ = this.allowActionService.allowActions$.pipe(
 			takeUntil(this.unsubscribe$),

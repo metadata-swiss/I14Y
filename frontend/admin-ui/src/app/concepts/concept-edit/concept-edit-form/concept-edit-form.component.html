@@ -411,6 +411,7 @@
 	}
 
 	@if (selectedConceptType === conceptTypeEnum.CodeList) {
+		@let readonly = readonly$ | async;
 		<div>
 			@if (!isVersionMode) {
 				<h2>{{ "i18n.title.code_values" | translate }}</h2>

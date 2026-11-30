@@ -1,4 +1,5 @@
 <div>
+	@let readonly = readonly$ | async;
 	<app-infobox-readonly></app-infobox-readonly>
 	@if (modelExists || createModel) {
 		<div class="ob-grid">

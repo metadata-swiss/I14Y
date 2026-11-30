@@ -5,6 +5,7 @@
 	<div ngProjectAs="detail-view-actions">
 		@let editMessageDetailCode = allowActionEditMessageDetailCode$ | async; @let defaultEditMessage = defaultAllowActionEditMessage$ | async;
 		@let cannotEdit = cannotEdit$ | async; @let cannotDelete = cannotDelete$ | async;
+		@let readonly = readonly$ | async;
 		<div
 			class="action-button"
 			[matTooltip]="

@@ -20,7 +20,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {IResourceModel, MultiLanguage} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {URI_PATTERN} from 'src/app/app-constants';
-import {Subject, takeUntil} from 'rxjs';
+import {Observable, of, Subject, takeUntil} from 'rxjs';
 import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
@@ -39,7 +39,7 @@ export class EditTableResourceModelComponent implements AfterViewInit, OnInit, O
 	@Input() required: boolean = false;
 	@Output() edit: EventEmitter<boolean> = new EventEmitter();
 	public dataSource = new MatTableDataSource<IResourceModel>([]);
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_URI = 'uri';
 	COLUMN_GERMAN = 'de';
@@ -75,9 +75,7 @@ export class EditTableResourceModelComponent implements AfterViewInit, OnInit, O
 	}
 
 	ngOnInit(): void {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngAfterViewInit(): void {

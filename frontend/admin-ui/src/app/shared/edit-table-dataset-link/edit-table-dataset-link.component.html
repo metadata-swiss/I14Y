@@ -1,4 +1,5 @@
 <div class="detail-table-row-wrapper">
+	@let readonly = readonly$ | async;
 	<table mat-table class="ob-table ob-table-plain no-link-decoration" aria-label="table" matSort matSortDisableClear [dataSource]="dataSource">
 		<ng-container [matColumnDef]="COLUMN_SELECT">
 			<th mat-header-cell *matHeaderCellDef>

@@ -15,7 +15,7 @@ import {
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {UntypedFormGroup, Validators} from '@angular/forms';
 import {Languages} from '../../../shared/ApplicationLanguage.enum';
-import {map, Observable, startWith, Subject, takeUntil} from 'rxjs';
+import {map, Observable, of, startWith, Subject, takeUntil} from 'rxjs';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {CustomErrorStateMatcherVersion} from 'src/app/shared/validators/custom-state-matcher-version';
 import {ObNotificationService} from '@oblique/oblique';
@@ -64,7 +64,7 @@ export class ConceptEditFormComponent implements OnInit, OnDestroy, OnChanges, A
 	errorStateMatcherVersion = new CustomErrorStateMatcherVersion();
 	codelistEntries: CodeListEntryDetail[] = [];
 	pagingInfo: SearchResultPagingInfo = new SearchResultPagingInfo(undefined);
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	private readonly allAgents: IAgent[] = [];
 	private readonly defaultPage: number = 1;
@@ -96,9 +96,7 @@ export class ConceptEditFormComponent implements OnInit, OnDestroy, OnChanges, A
 			);
 		}
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => {
 			this.currentLanguage = language.lang;

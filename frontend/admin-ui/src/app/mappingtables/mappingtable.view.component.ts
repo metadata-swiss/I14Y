@@ -39,7 +39,7 @@ export class MappingTableViewComponent implements OnInit, OnDestroy {
 	cannotDelete$: Observable<boolean> = of(true);
 	allowActionDeleteMessageDetailCode$: Observable<string | undefined> = of(undefined);
 	defaultAllowActionDeleteMessage$: Observable<string> = of('');
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 	currentLanguage: string;
 	mappingTable: MappingTableModel = new MappingTableModel();
 	mappingTableId: string;
@@ -54,6 +54,7 @@ export class MappingTableViewComponent implements OnInit, OnDestroy {
 	readonly isAutomatedCreation = isAutomatedCreation;
 
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 
 	private readonly allowActionService = inject(AllowActionService);
 	private readonly mappingTablesClient = inject(MappingTablesClient);
@@ -95,9 +96,8 @@ export class MappingTableViewComponent implements OnInit, OnDestroy {
 				this.activeTab = this.route.snapshot.children[0].url[0].path;
 			});
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 		this.cannotCreateVersion$ = this.allowActionService.allowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.actionType === AllowActionType.Version)?.value),

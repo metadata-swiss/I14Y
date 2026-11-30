@@ -57,7 +57,7 @@ export class CatalogComponent implements AfterViewInit, OnInit, OnDestroy {
 	cannotCreateMappingTable$: Observable<boolean> = of(true);
 	allowActionCreateMappingTableMessageDetailCode$: Observable<string | undefined> = of(undefined);
 	defaultAllowActionCreateMappingTableMessage$: Observable<string> = of('');
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	defaultPageSize: number = 50;
 	defaultPage: number = 1;
@@ -96,9 +96,8 @@ export class CatalogComponent implements AfterViewInit, OnInit, OnDestroy {
 				this.searchCatalog();
 			});
 		this.searchCatalog();		
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.cannotCreateDataset$ = this.allowActionService.globalAllowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.resourceType === AllowActionResourceType.Dataset && x.actionType === AllowActionType.Create)?.value),

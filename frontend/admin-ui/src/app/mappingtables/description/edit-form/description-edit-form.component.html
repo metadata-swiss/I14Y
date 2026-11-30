@@ -61,7 +61,12 @@
 
 	@if (dto.identifiers && !isVersionMode()) {
 		<div>
-			<app-edit-identifier [dto]="dto" [form]="form" [isIdentifierEditionDisabled]="isIdentifierEditionDisabled()" [isFirstIdentifierLocked]="isFirstIdentifierLocked()"></app-edit-identifier>
+			<app-edit-identifier
+				[dto]="dto"
+				[form]="form"
+				[isIdentifierEditionDisabled]="isIdentifierEditionDisabled()"
+				[isFirstIdentifierLocked]="isFirstIdentifierLocked()"
+			></app-edit-identifier>
 		</div>
 	}
 
@@ -352,6 +357,7 @@
 	</ng-container>
 
 	<div class="sticky">
+		@let readonly = readonly$ | async;
 		@if (form.dirty) {
 			<app-modal-dialog
 				id="description-cancel"

@@ -8,6 +8,7 @@
 			{{ data?.title | fallback: currentLanguage }}
 		</h2>
 	</div>
+	@let readonly = readonly$ | async;
 	<div class="header-actions">
 		<a
 			id="distributions-edit"

@@ -27,7 +27,7 @@ export class LinkedDataModelComponent implements OnInit {
 	navItems: ObNavTreeItemModel[] = [];
 	searchTerm: string | undefined;
 	cannotEdit$: Observable<boolean> = of(true);
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 	searchNodesResults$: Observable<StructureClass[]> | undefined;
 	currentLanguage: string;
 
@@ -58,9 +58,7 @@ export class LinkedDataModelComponent implements OnInit {
 			}
 		});
 
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.allowActionService.load(this.datasetId, AllowActionResourceType.Dataset, true);
 		this.cannotEdit$ = this.allowActionService.allowActions$.pipe(
 			takeUntil(this.unsubscribe$),

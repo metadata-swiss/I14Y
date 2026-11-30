@@ -21,7 +21,7 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {URI_PATTERN} from 'src/app/app-constants';
 import {createKeywordRowValidator} from 'src/app/shared/validators/keyword-row.validator';
-import {Subject, takeUntil} from 'rxjs';
+import {Observable, of, Subject, takeUntil} from 'rxjs';
 import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
@@ -38,7 +38,7 @@ export class EditTableKeywordsComponent implements AfterViewInit, OnInit, OnChan
 	@Input() controlName!: string;
 	@Output() edit: EventEmitter<boolean> = new EventEmitter();
 	public dataSource = new MatTableDataSource<IKeywordModel>([]);
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_URI = 'uri';
 	COLUMN_GERMAN = 'de';
@@ -74,9 +74,7 @@ export class EditTableKeywordsComponent implements AfterViewInit, OnInit, OnChan
 	}
 
 	ngOnInit(): void {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngAfterViewInit(): void {

@@ -27,7 +27,7 @@ import {
 	IdentifierInputModel,
 	AgentClient
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {map, shareReplay, startWith, takeUntil} from 'rxjs/operators';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {ActivatedRoute} from '@angular/router';
@@ -54,7 +54,7 @@ export class EditTableQualifiedAttributionComponent implements AfterViewInit, On
 	public filteredAgents$!: Observable<IAgent[]>;
 	public filteredAgentsControl = new FormControl();
 	public agents: IAgent[] = [];
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_HAD_ROLE = 'hadRole';
 	COLUMN_AGENT = 'agent';
@@ -99,9 +99,7 @@ export class EditTableQualifiedAttributionComponent implements AfterViewInit, On
 	}
 
 	ngOnInit() {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.datasetId = this.route.snapshot.params.id;
 
 		if (this.filteredAgentsControl) {

@@ -17,16 +17,9 @@ import {
 import {MatAutocomplete} from '@angular/material/autocomplete';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
-import {
-	SearchResourceType,
-	DataServiceModel,
-	DatasetsClient,
-	DcatDistributionModel,
-	MultiLanguage,
-	ResourceModel
-} from '@I14Y-ch/bfs-iop-admin-web-api-client';
+import {SearchResourceType, DataServiceModel, DatasetsClient, DcatDistributionModel, MultiLanguage, ResourceModel} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {debounceTime, filter, takeUntil} from 'rxjs/operators';
 import {FallbackPipe} from '../fallback/fallback.pipe';
 import {PagedCatalogSearch} from '../helper/paged-catalog-search';
@@ -56,7 +49,7 @@ export class EditTableDataserviceLinkComponent implements OnInit, OnDestroy, OnC
 	linkableDataServices = new PagedCatalogSearch([SearchResourceType.DataService], () => this.dto.map(x => x.id));
 	dataSource = new MatTableDataSource<DataServiceModel>(this.dto);
 	currentLanguage: string;
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_SELECT = 'select';
 	COLUMN_TITLE = 'title';
@@ -92,9 +85,7 @@ export class EditTableDataserviceLinkComponent implements OnInit, OnDestroy, OnC
 	}
 
 	ngOnInit(): void {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.filteredControl.valueChanges
 			.pipe(
 				filter(value => typeof value === 'string'),

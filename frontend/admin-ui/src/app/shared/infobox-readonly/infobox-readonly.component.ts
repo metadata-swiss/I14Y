@@ -1,5 +1,5 @@
 import {Component, inject, OnDestroy, OnInit} from '@angular/core';
-import {Subject, takeUntil} from 'rxjs';
+import {Observable, of, Subject, takeUntil} from 'rxjs';
 import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
@@ -8,16 +8,14 @@ import {AllowActionService} from 'src/app/services/allow.action.service';
 	standalone: false
 })
 export class InfoboxReadOnlyComponent implements OnInit, OnDestroy {
-	readonly: boolean = false;
+	readonly$: Observable<boolean> = of(false);
 
 	private readonly unsubscribe$ = new Subject();
 
 	private readonly allowActionService = inject(AllowActionService);
 
 	ngOnInit(): void {
-		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(readonly => {
-			this.readonly = readonly;
-		});
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngOnDestroy() {
