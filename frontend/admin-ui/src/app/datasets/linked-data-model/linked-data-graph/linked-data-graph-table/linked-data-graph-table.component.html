@@ -8,7 +8,7 @@
 				class="button-plus"
 				mat-icon-button
 				title="{{ 'i18n.button.add' | translate }}"
-				[disabled]="readonly || isEditMode() || (cannotEdit$ | async)"
+				[disabled]="(readonly$ | async) || isEditMode() || (cannotEdit$ | async)"
 				(click)="addProperty()"
 			>
 				<mat-icon svgIcon="plus" />

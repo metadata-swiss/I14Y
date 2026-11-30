@@ -76,7 +76,7 @@
 		</div>
 		<app-linked-data-graph
 			[cannotEdit$]="cannotEdit$"
-			[readonly]="readonly"
+			[readonly$]="readonly$"
 			[isCreationMode]="createModel"
 			(changeView)="isGraphView = $event === 'graph'"
 			[isGraphView]="isGraphView"
