@@ -311,6 +311,13 @@
 							<mat-form-field>
 								<mat-label>{{ "i18n.property.min_length" | translate }}</mat-label>
 								<input id="minLength" type="text" required matInput formControlName="minLength" />
+								@if (form.get('minLength')?.hasError('required')) {
+									<mat-error>{{ "i18n.error.required" | translate }}</mat-error>
+								} @else if (form.get('minLength')?.hasError('pattern')) {
+									<mat-error>{{ "i18n.error.integer_required" | translate }}</mat-error>
+								} @else if (form.get('minLength')?.hasError('min')) {
+									<mat-error>{{ "i18n.error.non_negative" | translate }}</mat-error>
+								}
 							</mat-form-field>
 						</div>
 					</div>
@@ -319,6 +326,13 @@
 							<mat-form-field>
 								<mat-label>{{ "i18n.property.max_length" | translate }}</mat-label>
 								<input id="maxLength" type="text" required matInput formControlName="maxLength" />
+								@if (form.get('maxLength')?.hasError('required')) {
+									<mat-error>{{ "i18n.error.required" | translate }}</mat-error>
+								} @else if (form.get('maxLength')?.hasError('pattern')) {
+									<mat-error>{{ "i18n.error.integer_required" | translate }}</mat-error>
+								} @else if (form.get('maxLength')?.hasError('min')) {
+									<mat-error>{{ "i18n.error.non_negative" | translate }}</mat-error>
+								}
 							</mat-form-field>
 						</div>
 					</div>
@@ -387,6 +401,13 @@
 							<mat-form-field>
 								<mat-label>{{ "i18n.property.codelist_entry_value_max_length" | translate }}</mat-label>
 								<input id="codelistEntryValueMaxLength" type="text" required matInput formControlName="codelistEntryValueMaxLength" />
+								@if (form.get('codelistEntryValueMaxLength')?.hasError('required')) {
+									<mat-error>{{ "i18n.error.required" | translate }}</mat-error>
+								} @else if (form.get('codelistEntryValueMaxLength')?.hasError('pattern')) {
+									<mat-error>{{ "i18n.error.integer_required" | translate }}</mat-error>
+								} @else if (form.get('codelistEntryValueMaxLength')?.hasError('min')) {
+									<mat-error>{{ "i18n.error.positive" | translate }}</mat-error>
+								}
 							</mat-form-field>
 						</div>
 					</div>
