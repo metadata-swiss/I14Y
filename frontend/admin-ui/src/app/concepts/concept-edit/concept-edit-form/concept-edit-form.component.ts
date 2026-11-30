@@ -350,8 +350,8 @@ export class ConceptEditFormComponent implements OnInit, OnDestroy, OnChanges, A
 
 		switch (type) {
 			case this.conceptTypeEnum.String:
-				this.form.get('maxLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$')]);
-				this.form.get('minLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$')]);
+				this.form.get('maxLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$'), Validators.min(0)]);
+				this.form.get('minLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$'), Validators.min(0)]);
 				break;
 
 			case this.conceptTypeEnum.Numeric:
@@ -362,10 +362,13 @@ export class ConceptEditFormComponent implements OnInit, OnDestroy, OnChanges, A
 
 			case this.conceptTypeEnum.CodeList:
 				this.form.get('codeListEntryValueType')?.setValidators([Validators.required]);
-				this.form.get('codelistEntryValueMaxLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$')]);
+				this.form.get('codelistEntryValueMaxLength')?.setValidators([Validators.required, Validators.pattern('^-?([0-9]+)$'), Validators.min(1)]);
 				break;
 		}
 
+		this.form.get('minLength')?.updateValueAndValidity();
+		this.form.get('maxLength')?.updateValueAndValidity();
+		this.form.get('codelistEntryValueMaxLength')?.updateValueAndValidity();
 		this.form.updateValueAndValidity();
 	}
 
