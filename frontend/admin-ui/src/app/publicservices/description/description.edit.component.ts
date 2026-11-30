@@ -48,6 +48,7 @@ import {KeywordMapper} from 'src/app/shared/mappers/keywordmapper';
 import {IdentifierMapper} from 'src/app/shared/mappers/identifiermapper';
 import {AgentMapper} from 'src/app/shared/mappers/agentmapper';
 import {MultiIdentifiersValidator} from 'src/app/shared/validators/identifier-validator/multi-Identifiers.validator';
+import { AllowActionService } from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-description-edit',
@@ -85,7 +86,9 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 	private readonly unsubscribe$ = new Subject();
 	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
 	private readonly spatialCh = 'DV_KT_BEZ_GDE_SNAP';
+	private readonly: boolean = false;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly usersClient = inject(UsersClient);
 	private readonly dialog = inject(MatDialog);
 	private readonly fallback = inject(FallbackPipe);
@@ -113,6 +116,8 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 			this.UpdateModalDialog();
 			this.updateTitle();
 		});
+
+		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
 		this.getOrganisations().then(_ => {
 			if (this.mode === NAV_VALUE_EDIT) {
@@ -224,7 +229,7 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 				if (beforeunloadEvent) {
 					resolve(false);
 				} else {
-					this.cancelDialogConfig.enableSave = this.descriptionEditForm.canSave();
+					this.cancelDialogConfig.enableSave = !this.readonly && this.descriptionEditForm.canSave();
 
 					const dialogRef = this.dialog.open(DialogComponent, {
 						data: this.cancelDialogConfig,

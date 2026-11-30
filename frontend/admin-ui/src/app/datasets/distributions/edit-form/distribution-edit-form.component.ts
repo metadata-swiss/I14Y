@@ -2,7 +2,7 @@ import {Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Ou
 import {AbstractControl, UntypedFormArray, UntypedFormGroup} from '@angular/forms';
 import {DcatDistributionModel, PublicationLevel, PublicationLevelInfoModel, VocabularyClient, VocabularyEntry} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {IDialogConfig} from 'src/app/shared/dialog/dialog.component';
 import {MatAccordion} from '@angular/material/expansion';
 import {map, startWith, takeUntil} from 'rxjs/operators';
@@ -12,6 +12,7 @@ import {ModalDialogComponent} from 'src/app/shared/modal-dialog/modal-dialog.com
 import {IDENTIFIER_PATTERN, VOCAB_ID_FILE_TYPE} from 'src/app/app-constants';
 import {FormatFunctions} from 'src/app/shared/format-functions';
 import {VocabularyConfigService} from 'src/app/services/vocabulary-config.service';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-distribution-edit-form',
@@ -31,22 +32,22 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	@Input() publicationLevelInfo: PublicationLevelInfoModel | undefined;
 
 	@Input() public set formats(input: VocabularyEntry[]) {
-		this.allFormats.splice(0, this.allFormats.length, ...input);
+		this.allFormats.splice(0, this.allFormats.length, ...this.sortVocabularyEntries(input));
 	}
 	@Input() public set mediaTypes(input: VocabularyEntry[]) {
-		this.allMediaTypes.splice(0, this.allMediaTypes.length, ...input);
+		this.allMediaTypes.splice(0, this.allMediaTypes.length, ...this.sortVocabularyEntries(input));
 	}
 	@Input() public set licenses(input: VocabularyEntry[]) {
-		this.allLicenses.splice(0, this.allLicenses.length, ...input);
+		this.allLicenses.splice(0, this.allLicenses.length, ...this.sortVocabularyEntries(input));
 	}
 	@Input() public set checksumAlgoriths(input: VocabularyEntry[]) {
-		this.allChecksumAlgoriths.splice(0, this.allChecksumAlgoriths.length, ...input);
+		this.allChecksumAlgoriths.splice(0, this.allChecksumAlgoriths.length, ...this.sortVocabularyEntries(input));
 	}
 	@Input() public set packagingFormats(input: VocabularyEntry[]) {
-		this.allPackagingFormats.splice(0, this.allPackagingFormats.length, ...input);
+		this.allPackagingFormats.splice(0, this.allPackagingFormats.length, ...this.sortVocabularyEntries(input));
 	}
 	@Input() public set availabilities(input: VocabularyEntry[]) {
-		this.allAvailabilities.splice(0, this.allAvailabilities.length, ...input);
+		this.allAvailabilities.splice(0, this.allAvailabilities.length, ...this.sortVocabularyEntries(input));
 	}
 
 	@ViewChild(MatAccordion) accordion!: MatAccordion;
@@ -58,8 +59,9 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	filteredChecksumAlgoriths$!: Observable<VocabularyEntry[]>;
 	filteredPackagingFormats$!: Observable<VocabularyEntry[]>;
 	filteredAvailabilities$!: Observable<VocabularyEntry[]>;
-	languages$: Observable<VocabularyEntry[]>;
-	formatLanguages$: Observable<VocabularyEntry[]>;
+	languages$!: Observable<VocabularyEntry[]>;
+	formatLanguages$!: Observable<VocabularyEntry[]>;
+	readonly$: Observable<boolean> = of(false);
 
 	formatConceptPageIri: string | undefined = undefined;
 	showAllLanguages: boolean;
@@ -76,10 +78,12 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	private readonly allAvailabilities: VocabularyEntry[] = [];
 	private readonly editingChildren: string[] = [];
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 	private hasUpdatedControls: boolean = false;
 	private readonly INVALID = 'INVALID';
 	private readonly languageCodes = 'Languages_Iso_639';
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly fallback = inject(FallbackPipe);
 	private readonly translate = inject(TranslateService);
 	private readonly vocabularyClient = inject(VocabularyClient);
@@ -87,7 +91,7 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 
 	constructor() {
 		this.currentLanguage = this.translate.getCurrentLang();
-		this.showAllLanguages = true;		
+		this.showAllLanguages = true;
 	}
 
 	ngOnChanges(changes: SimpleChanges): void {
@@ -106,6 +110,12 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 		this.initalizeChecksumAlgorithsAutocomplete();
 		this.initalizePackagingFormatsAutocomplete();
 		this.initalizeAvailabilitiesAutocomplete();
+
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 
 		this.languages$ = this.vocabularyClient.getByIdentifier(this.languageCodes).pipe(map(response => response.result));
 		this.formatLanguages$ = this.languages$;
@@ -139,7 +149,7 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	};
 
 	onBeforeOpenDialog(): void {
-		this.cancelDialogConfig.enableSave = this.canSave();
+		this.cancelDialogConfig.enableSave = !this.readonly && this.canSave();
 
 		this.modalDialog.openDialog();
 	}
@@ -160,13 +170,13 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	}
 
 	onSave(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.save.emit();
 		}
 	}
 
 	onSaveAndClose(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.saveAndClose.emit();
 		}
 	}
@@ -215,7 +225,7 @@ export class DistributionEditFormComponent implements OnInit, OnDestroy, OnChang
 	}
 
 	private markFormArrayControlsAsInvalid(formArray: UntypedFormArray): void {
-		formArray.controls.forEach((control) => {
+		formArray.controls.forEach(control => {
 			if (control.status === this.INVALID) {
 				control.updateValueAndValidity();
 			}

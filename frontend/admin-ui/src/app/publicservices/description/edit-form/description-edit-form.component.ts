@@ -7,6 +7,7 @@ import {
 	Input,
 	OnChanges,
 	OnDestroy,
+	OnInit,
 	Output,
 	SimpleChanges,
 	ViewChild
@@ -23,7 +24,7 @@ import {
 	VocabularyClient,
 	VocabularyEntry
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {IDialogConfig} from 'src/app/shared/dialog/dialog.component';
 import {map, startWith, takeUntil} from 'rxjs/operators';
@@ -33,6 +34,7 @@ import {FallbackPipe} from 'src/app/shared/fallback/fallback.pipe';
 import {Languages} from 'src/app/shared/ApplicationLanguage.enum';
 import {VocabularyConfigService} from 'src/app/services/vocabulary-config.service';
 import {VOCAB_ID_EU_DATA_THEME} from 'src/app/app-constants';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-description-edit-form',
@@ -41,7 +43,7 @@ import {VOCAB_ID_EU_DATA_THEME} from 'src/app/app-constants';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	standalone: false
 })
-export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, OnChanges {
+export class DescriptionEditFormComponent implements AfterViewInit, OnInit, OnDestroy, OnChanges {
 	@Output() cancel: EventEmitter<void> = new EventEmitter();
 	@Output() saveAndClose: EventEmitter<void> = new EventEmitter();
 	@Output() save: EventEmitter<void> = new EventEmitter();
@@ -68,6 +70,7 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, O
 	spatialQueryControl = new FormControl<string | any>('');
 
 	currentLanguage: string;
+	readonly$: Observable<boolean> = of(false);
 	businessEventsCodes$: Observable<VocabularyEntry[]>;
 	formatBusinessEventsCodes$: Observable<VocabularyEntry[]>;
 	lifeEventsCodes$: Observable<VocabularyEntry[]>;
@@ -88,9 +91,11 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, O
 	private readonly editingChildren: string[] = [];
 	private readonly _organisations: IAgent[] = [];
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 	private hasUpdatedControls: boolean = false;
 	private readonly INVALID = 'INVALID';
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly fallback = inject(FallbackPipe);
 	private readonly translate = inject(TranslateService);
 	private readonly vocabularyClient = inject(VocabularyClient);
@@ -110,6 +115,14 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, O
 		this.formatLanguages();
 	}
 
+	ngOnInit() {
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
+	}
+
 	ngAfterViewInit(): void {
 		this.setPublisher();
 		this.setSpatialCHCodes();
@@ -124,9 +137,9 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, O
 			.resolveConceptPageIris([this.euThemes, this.businessEvents, this.lifeEvents])
 			.pipe(takeUntil(this.unsubscribe$))
 			.subscribe(iris => {
-				this.themesConceptPageIri         = iris[this.euThemes];
+				this.themesConceptPageIri = iris[this.euThemes];
 				this.businessEventsConceptPageIri = iris[this.businessEvents];
-				this.lifeEventsConceptPageIri     = iris[this.lifeEvents];
+				this.lifeEventsConceptPageIri = iris[this.lifeEvents];
 			});
 	}
 
@@ -153,7 +166,7 @@ export class DescriptionEditFormComponent implements AfterViewInit, OnDestroy, O
 	}
 
 	onBeforeOpenDialog(): void {
-		this.cancelDialogConfig.enableSave = this.canSave();
+		this.cancelDialogConfig.enableSave = !this.readonly && this.canSave();
 
 		this.modalDialog.openDialog();
 	}

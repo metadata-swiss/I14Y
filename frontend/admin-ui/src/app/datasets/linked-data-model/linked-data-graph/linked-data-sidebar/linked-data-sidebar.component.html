@@ -1,6 +1,14 @@
 <div class="header-wrapper">
+	@let readonly = readonly$ | async;
 	<div class="button-wrapper">
-		<button mat-button obButton="secondary" id="description-edit" (click)="toggleEditMode()" [hidden]="isEditMode()" [disabled]="cannotEdit$ | async">
+		<button
+			mat-button
+			obButton="secondary"
+			id="description-edit"
+			(click)="toggleEditMode()"
+			[hidden]="isEditMode()"
+			[disabled]="readonly || (cannotEdit$ | async)"
+		>
 			<mat-icon svgIcon="pencil"></mat-icon>
 			{{ "i18n.button.edit" | translate }}
 		</button>
@@ -10,7 +18,7 @@
 			title="{{ 'i18n.button.delete' | translate }}"
 			(click)="onDeleteClick()"
 			[hidden]="isEditMode() || type == 'class'"
-			[disabled]="cannotEdit$ | async"
+			[disabled]="readonly || (cannotEdit$ | async)"
 		>
 			<mat-icon [svgIcon]="'delete'"></mat-icon>
 		</button>
@@ -25,6 +33,7 @@
 			[(isEditMode)]="isEditMode"
 			[selectedDto]="selectedDto"
 			[selectedClassUri]="selectedClassUri"
+			[readonly$]="readonly$"
 			(updateDto)="updateDtoToGraph($event)"
 			#structureDetailEdit
 		></app-structure-detail-edit>

@@ -1,4 +1,5 @@
 <div [formGroup]="parentForm">
+	@let readonly = readonly$ | async;
 	<table
 		mat-table
 		class="ob-table ob-table-plain no-link-decoration"
@@ -16,7 +17,7 @@
 							obButton="secondary"
 							mat-icon-button
 							(click)="onAddRow()"
-							[disabled]="!canAdd()"
+							[disabled]="readonly || !canAdd()"
 							matTooltip="{{ 'i18n.tooltip.addrow' | translate }}"
 							type="button"
 						>
@@ -49,7 +50,7 @@
 								obButton="secondary"
 								mat-icon-button
 								(click)="onSave()"
-								[disabled]="!canSave(i)"
+								[disabled]="readonly || !canSave(i)"
 								matTooltip="{{ 'i18n.tooltip.save' | translate }}"
 								type="button"
 							>
@@ -64,7 +65,7 @@
 								obButton="secondary"
 								mat-icon-button
 								(click)="onEditRow(i)"
-								[disabled]="hasSelectedRows()"
+								[disabled]="readonly || hasSelectedRows()"
 								matTooltip="{{ 'i18n.tooltip.edit' | translate }}"
 								type="button"
 							>
@@ -79,7 +80,7 @@
 								obButton="secondary"
 								mat-icon-button
 								(click)="onRemoveRow(i)"
-								[disabled]="hasSelectedRows()"
+								[disabled]="readonly || hasSelectedRows()"
 								matTooltip="{{ 'i18n.button.remove.tooltip' | translate }}"
 								type="button"
 							>

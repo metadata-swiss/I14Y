@@ -63,13 +63,14 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	cannotLinkCatalogue$: Observable<boolean> = of<boolean>(true);
 	allowActionCreateMessageDetailCode$: Observable<string | undefined> = of(undefined);
 	defaultAllowActionCreateMessage$: Observable<string> = of('');
-
+	readonly$: Observable<boolean> = of(false);
+	
 	@ViewChild(MatAccordion) accordion!: MatAccordion;
 	@ViewChild(ModalDialogComponent) modalDialog!: ModalDialogComponent;
-
+	
 	showAllLanguages: boolean;
 	filteredAgents$!: Observable<IAgent[]>;
-
+	
 	currentLanguage: string;
 	vocabulary$: Observable<VocabularyEntry[]>;
 	contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
@@ -99,6 +100,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	private readonly allAgents: IAgent[] = [];
 	private readonly accessRights = 'RightsStatement_ACCESS_RIGHTS';
 	private readonly editingChildren: string[] = [];
+	private readonly: boolean = false;
 	private readonly unsubscribe$ = new Subject();
 	private hasUpdatedControls: boolean = false;
 	private readonly INVALID = 'INVALID';
@@ -151,6 +153,12 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 			this.showAllLanguages = false;
 		});
 
+
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
 		this.cannotEdit$ = this.allowActionService.childAllowActions$.pipe(
 			takeUntil(this.unsubscribe$),
 			map(result => !result.find(x => x.actionType === AllowActionType.Edit)?.value),
@@ -266,7 +274,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	};
 
 	onBeforeOpenDialog(): void {
-		this.cancelDialogConfig.enableSave = this.canSave();
+		this.cancelDialogConfig.enableSave = !this.readonly && this.canSave();
 
 		this.modalDialog.openDialog();
 	}
@@ -357,7 +365,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	}
 
 	private markFormArrayControlsAsInvalid(formArray: UntypedFormArray): void {
-		formArray.controls.forEach((control) => {
+		formArray.controls.forEach(control => {
 			if (control.status === this.INVALID) {
 				control.updateValueAndValidity();
 			}

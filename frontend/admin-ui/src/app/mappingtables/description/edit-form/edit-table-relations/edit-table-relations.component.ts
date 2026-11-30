@@ -7,6 +7,7 @@ import {
 	Input,
 	OnChanges,
 	OnDestroy,
+	OnInit,
 	Output,
 	QueryList,
 	signal,
@@ -23,13 +24,14 @@ import {Languages} from 'src/app/shared/ApplicationLanguage.enum';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {ModalDialogMappingRelationComponent} from './modal-dialog/modal-dialog.component';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Subject, takeUntil} from 'rxjs';
+import {Observable, of, Subject, takeUntil} from 'rxjs';
 import {MappingRelationModel, MappingTablesClient, SwaggerResponse} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {DialogComponent, DialogType} from 'src/app/shared/dialog/dialog.component';
 import {DIALOG_CANCEL_BUTTON_KEY, DIALOG_CONFIRM_BUTTON_KEY} from 'src/app/app-constants';
 import {MappingRelationInputMapper} from 'src/app/shared/mappers/mappingrelationinputmapper';
 import {MappingRelationDialogData} from './modal-dialog/mapping-relation.dialog.data';
 import {isLocalIri} from 'src/app/shared/helper/iri-helpers';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-edit-table-relations',
@@ -37,7 +39,7 @@ import {isLocalIri} from 'src/app/shared/helper/iri-helpers';
 	styleUrls: ['./edit-table-relations.component.scss'],
 	standalone: false
 })
-export class EditTableRelationsComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class EditTableRelationsComponent implements AfterViewInit, OnInit, OnChanges, OnDestroy {
 	@ViewChild(MatSort) sort!: MatSort;
 	@ViewChildren('focusInputField') focusInputFields!: QueryList<ElementRef>;
 	@Input() mappingTableId: string | undefined;
@@ -49,6 +51,7 @@ export class EditTableRelationsComponent implements AfterViewInit, OnChanges, On
 	public dataSource = new MatTableDataSource<MappingRelationModel>([]);
 
 	contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_ACTIONS = 'actions';
 	COLUMN_ADDITIONALINFO = 'additionalInfo';
@@ -64,6 +67,7 @@ export class EditTableRelationsComponent implements AfterViewInit, OnChanges, On
 	private selection = new SelectionModel<MappingRelationModel>(true, []);
 	private readonly unsubscribe$ = new Subject();
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly dialog = inject(MatDialog);
 	private readonly mappingTableClient = inject(MappingTablesClient);
 	private readonly notification = inject(ObNotificationService);
@@ -72,6 +76,10 @@ export class EditTableRelationsComponent implements AfterViewInit, OnChanges, On
 	constructor() {
 		this.currentLanguage = this.translate.getCurrentLang();
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => (this.currentLanguage = language.lang));
+	}
+
+	ngOnInit(): void {
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngAfterViewInit(): void {

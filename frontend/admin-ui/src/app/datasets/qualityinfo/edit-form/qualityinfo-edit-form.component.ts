@@ -13,8 +13,9 @@ import {MatAccordion} from '@angular/material/expansion';
 import {ActivatedRoute} from '@angular/router';
 import {MatSelectChange} from '@angular/material/select';
 import {ModalDialogComponent} from 'src/app/shared/modal-dialog/modal-dialog.component';
-import {Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {takeUntil} from 'rxjs/operators';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-qualityinfo-edit-form',
@@ -39,9 +40,12 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 
 	public questions: DatasetQualityQuestion[] = [];
 	currentLanguage: string;
+	readonly$: Observable<boolean> = of(false);
+	private readonly: boolean = false;
 	private readonly editingChildren: string[] = [];
 	private readonly unsubscribe$ = new Subject();
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly qualityInfoClient = inject(DatasetQualityInformationClient);
 	private readonly route = inject(ActivatedRoute);
 	private readonly translate = inject(TranslateService);
@@ -57,6 +61,11 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 
 	ngOnInit(): void {
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => (this.currentLanguage = language.lang));
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x;
+		});
 		this.qualityInfoClient.getDefinition().subscribe(response => {
 			this.questions = response.result;
 
@@ -126,6 +135,8 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 	}
 
 	onBeforeOpenDialog(): void {
+		this.cancelDialogConfig.enableSave = !this.readonly;
+
 		this.modalDialog.openDialog();
 	}
 
@@ -141,13 +152,13 @@ export class QualityInfoEditFormComponent implements OnInit, OnDestroy, OnChange
 	}
 
 	onSave(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.save.emit();
 		}
 	}
 
 	onSaveAndClose(): void {
-		if (this.isFormValid) {
+		if (!this.readonly && this.isFormValid) {
 			this.saveAndClose.emit();
 		}
 	}

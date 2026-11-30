@@ -16,7 +16,7 @@ import {
 	VocabularyClient,
 	VocabularyEntry
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {DialogComponent, DialogType, IDialogConfig} from 'src/app/shared/dialog/dialog.component';
 import {map, startWith, takeUntil} from 'rxjs/operators';
@@ -30,6 +30,7 @@ import {MappingTableService} from '../../services/mappingtable.service';
 import {SearchResultPagingInfo} from 'src/app/shared/searchResultPagingInfo';
 import {ComponentMode, DIALOG_CANCEL_BUTTON_KEY, DIALOG_CONFIRM_BUTTON_KEY} from 'src/app/app-constants';
 import {MatDialog} from '@angular/material/dialog';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-description-edit-form',
@@ -59,6 +60,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 
 	showAllLanguages: boolean;
 	filteredAgents$!: Observable<IAgent[]>;
+	readonly$: Observable<boolean> = of(false);
 
 	currentLanguage: string;
 	vocabulary$: Observable<VocabularyEntry[]>;
@@ -87,10 +89,12 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	private readonly accessRights = 'RightsStatement_ACCESS_RIGHTS';
 	private readonly editingChildren: string[] = [];
 	private readonly unsubscribe$ = new Subject();
+	private readonly: boolean = false;
 	private hasUpdatedControls: boolean = false;
 	private readonly INVALID = 'INVALID';
 	private readonly defaultPage = 1;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly dialog = inject(MatDialog);
 	private readonly fallback = inject(FallbackPipe);
 	private readonly mappingTableClient = inject(MappingTablesClient);
@@ -132,6 +136,12 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 			);
 		}
 
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
+		this.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
+			this.readonly = x
+			this.cancelDialogConfig.enableSave = !x && this.canSave();
+		});
+
 		if (!this.isVersionMode()) {
 			this.mappingTableService.pagedMappingRelationResult$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => {
 				this.mappingRelations = x?.relations || [];
@@ -163,7 +173,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	};
 
 	onBeforeOpenDialog(): void {
-		this.cancelDialogConfig.enableSave = this.canSave();
+		this.cancelDialogConfig.enableSave = !this.readonly && this.canSave();
 
 		this.modalDialog.openDialog();
 	}
@@ -331,7 +341,7 @@ export class DescriptionEditFormComponent implements OnInit, OnDestroy, OnChange
 	}
 
 	private markFormArrayControlsAsInvalid(formArray: UntypedFormArray): void {
-		formArray.controls.forEach((control) => {
+		formArray.controls.forEach(control => {
 			if (control.status === this.INVALID) {
 				control.updateValueAndValidity();
 			}

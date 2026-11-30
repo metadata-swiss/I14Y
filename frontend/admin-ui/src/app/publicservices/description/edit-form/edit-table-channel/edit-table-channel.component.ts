@@ -1,7 +1,7 @@
 import {Component, inject, Input, OnChanges, OnDestroy, OnInit, SimpleChanges} from '@angular/core';
 import {AgentModel, ChannelModel, MultiLanguage, PublicServiceModel} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent} from '@ngx-translate/core';
-import {Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {SortableListViewComponent} from 'src/app/shared/sortable-list-view/sortable-list-view.component';
 import {takeUntil} from 'rxjs/operators';
 import {DIALOG_CANCEL_BUTTON_KEY} from '../../../../app-constants';
@@ -12,6 +12,7 @@ import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {Languages} from 'src/app/shared/ApplicationLanguage.enum';
 import {DialogComponent, DialogType} from 'src/app/shared/dialog/dialog.component';
 import {ModalDialogChannelComponent} from './modal-dialog/modal-dialog.component';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 type SortableKeys = 'identifier' | 'type' | 'ownedBy';
 
@@ -32,7 +33,9 @@ export class EditTableChannelComponent extends SortableListViewComponent<Channel
 	displayedColumns: string[] = [this.COLUMN_SELECT, this.COLUMN_IDENTIFIER, this.COLUMN_TYPE, this.COLUMN_OWNEDBY, this.COLUMN_ACTIONS];
 	currentLanguage: string;
 	contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	readonly$: Observable<boolean> = of(false);
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly selection = new SelectionModel<ChannelModel>(true, []);
 	private readonly unsubscribe$ = new Subject();
 	private readonly arrayToString = inject(ArrayToStringPipe);
@@ -47,6 +50,7 @@ export class EditTableChannelComponent extends SortableListViewComponent<Channel
 
 	ngOnInit() {
 		this.translate.onLangChange.pipe(takeUntil(this.unsubscribe$)).subscribe((language: LangChangeEvent) => (this.currentLanguage = language.lang));
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngOnChanges(changes: SimpleChanges): void {

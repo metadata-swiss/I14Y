@@ -20,8 +20,9 @@ import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {SearchResourceType, MultiLanguage, PublicServiceInputClient, PublicServiceModel, PublicServiceView} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {debounceTime, filter, takeUntil} from 'rxjs/operators';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 import {FallbackPipe} from 'src/app/shared/fallback/fallback.pipe';
 import {PagedCatalogSearch} from 'src/app/shared/helper/paged-catalog-search';
 import {IsIncludedValidators} from 'src/app/shared/validators/is-included-validators';
@@ -46,6 +47,7 @@ export class EditTableLinkIsLinkedWithComponent implements OnInit, OnDestroy, On
 	linkablePublicServices = new PagedCatalogSearch([SearchResourceType.PublicService], () => this.dto.map(x => x.id));
 	dataSource = new MatTableDataSource<PublicServiceView>(this.dto);
 	currentLanguage: string;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_SELECT = 'select';
 	COLUMN_TITLE = 'title';
@@ -69,6 +71,7 @@ export class EditTableLinkIsLinkedWithComponent implements OnInit, OnDestroy, On
 	private selection = new SelectionModel<PublicServiceView>(true, []);
 	private readonly unsubscribe$ = new Subject();
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly fallback = inject(FallbackPipe);
 	private readonly publicServiceInputClient = inject(PublicServiceInputClient);
 	private readonly translate = inject(TranslateService);
@@ -78,6 +81,7 @@ export class EditTableLinkIsLinkedWithComponent implements OnInit, OnDestroy, On
 	}
 
 	ngOnInit(): void {
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.filteredControl.valueChanges
 			.pipe(
 				filter(value => typeof value === 'string'),

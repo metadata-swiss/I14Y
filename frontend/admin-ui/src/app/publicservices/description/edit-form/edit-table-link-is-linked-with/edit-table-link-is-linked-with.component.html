@@ -1,4 +1,5 @@
 <div class="detail-table-row-wrapper">
+	@let readonly = readonly$ | async;
 	<table mat-table class="ob-table ob-table-plain no-link-decoration" aria-label="table" matSort matSortDisableClear [dataSource]="dataSource">
 		<ng-container [matColumnDef]="COLUMN_SELECT">
 			<th mat-header-cell *matHeaderCellDef>
@@ -158,7 +159,7 @@
 							mat-icon-button
 							matTooltip="{{ 'i18n.tooltip.delete_selected' | translate }}"
 							(click)="onRemoveSelectedRows()"
-							[disabled]="hasSelectedRows() === false"
+							[disabled]="readonly || hasSelectedRows() === false"
 						>
 							<mat-icon svgIcon="link_disconnect" class="ob-icon"></mat-icon>
 						</button>
@@ -169,7 +170,7 @@
 							obButton="secondary"
 							mat-icon-button
 							(click)="onAddRow()"
-							[disabled]="!canAdd()"
+							[disabled]="readonly || !canAdd()"
 							matTooltip="{{ 'i18n.tooltip.addrow' | translate }}"
 						>
 							<mat-icon svgIcon="plus" class="ob-icon"></mat-icon>
@@ -200,7 +201,7 @@
 								obButton="secondary"
 								mat-icon-button
 								(click)="onSave(i)"
-								[disabled]="!canSave(i)"
+								[disabled]="readonly || !canSave(i)"
 								matTooltip="{{ 'i18n.tooltip.save' | translate }}"
 							>
 								<mat-icon svgIcon="checkmark" class="ob-icon"></mat-icon>
@@ -214,7 +215,7 @@
 								obButton="secondary"
 								mat-icon-button
 								(click)="onRemoveRow(i)"
-								[disabled]="hasSelectedRows()"
+								[disabled]="readonly || hasSelectedRows()"
 								matTooltip="{{ 'i18n.tooltip.unlink' | translate }}"
 							>
 								<mat-icon svgIcon="link_disconnect" class="ob-icon"></mat-icon>

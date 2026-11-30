@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, inject, OnDestroy, OnInit, SimpleChanges, ViewChild} from '@angular/core';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, TitleStrategy} from '@angular/router';
 import {
 	ActiveDirectoryUser,
 	DataServiceInputClient,
@@ -21,7 +21,7 @@ import {
 } from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
-import {Observable, Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {takeUntil} from 'rxjs/operators';
 import {
 	ComponentMode,
@@ -57,6 +57,7 @@ import {IdentifierMapper} from 'src/app/shared/mappers/identifiermapper';
 import {FallbackPipe} from 'src/app/shared/fallback/fallback.pipe';
 import {KeywordMapper} from 'src/app/shared/mappers/keywordmapper';
 import {AgentMapper} from 'src/app/shared/mappers/agentmapper';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-description-edit',
@@ -97,7 +98,9 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 	readonly licenseIdentifier = 'VOCAB_I14Y_LICENSE';
 	private readonly unsubscribe$ = new Subject();
 	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	private readonly: boolean = false;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly usersClient = inject(UsersClient);
 	private readonly dataServiceInputClient = inject(DataServiceInputClient);
 	private readonly dataserviceMultiIdentifiersValidator = inject(MultiIdentifiersValidator);
@@ -126,6 +129,8 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 			this.UpdateModalDialog();
 			this.updateTitle();
 		});
+
+		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
 		this.dataServiceService.registrationStatusInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.registrationStatusInfo = x));
 
@@ -288,7 +293,7 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 				if (beforeunloadEvent) {
 					resolve(false);
 				} else {
-					this.cancelDialogConfig.enableSave = this.descriptionEditForm.canSave();
+					this.cancelDialogConfig.enableSave = !this.readonly && this.descriptionEditForm.canSave();
 
 					const dialogRef = this.dialog.open(DialogComponent, {
 						data: this.cancelDialogConfig,

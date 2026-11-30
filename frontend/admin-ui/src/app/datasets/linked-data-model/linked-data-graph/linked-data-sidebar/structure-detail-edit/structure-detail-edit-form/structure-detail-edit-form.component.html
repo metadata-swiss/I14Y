@@ -1,4 +1,5 @@
 <form [formGroup]="form">
+	@let readonly = readonly$ | async;
 	<div class="text-align-right">
 		<button
 			id="multilingual-collapse-button"
@@ -170,7 +171,7 @@
 		<button type="button" id="description-cancel" mat-button (click)="onCancel()" matTooltip=" {{ 'i18n.tooltip.cancel' | translate }}" obButton="tertiary">
 			{{ "i18n.button.cancel" | translate }}
 		</button>
-		<button id="description-save" type="button" (click)="onSave()" mat-button obButton="primary" matTooltip=" {{ 'i18n.tooltip.save' | translate }}">
+		<button id="description-save" type="button" (click)="onSave()" mat-button obButton="primary" matTooltip=" {{ 'i18n.tooltip.save' | translate }}" [disabled]="readonly">
 			{{ "i18n.button.save" | translate }}
 		</button>
 		<button
@@ -180,6 +181,7 @@
 			mat-button
 			obButton="primary"
 			matTooltip=" {{ 'i18n.tooltip.save_and_close' | translate }}"
+			[disabled]="readonly"
 		>
 			{{ "i18n.button.save_and_close" | translate }}
 		</button>

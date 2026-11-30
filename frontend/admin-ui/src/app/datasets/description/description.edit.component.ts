@@ -60,6 +60,7 @@ import {FallbackPipe} from 'src/app/shared/fallback/fallback.pipe';
 import {KeywordMapper} from 'src/app/shared/mappers/keywordmapper';
 import {SpatialMapper} from 'src/app/shared/mappers/spatialmapper';
 import {AgentMapper} from 'src/app/shared/mappers/agentmapper';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-description-edit',
@@ -98,7 +99,9 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 
 	private readonly unsubscribe$ = new Subject();
 	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	private readonly: boolean = false;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly usersClient = inject(UsersClient);
 	private readonly datasetInputClient = inject(DatasetInputClient);
 	private readonly datasetMultiIdentifiersValidator = inject(MultiIdentifiersValidator);
@@ -126,6 +129,8 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 			this.UpdateModalDialog();
 			this.updateTitle();
 		});
+
+		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
 		this.getAgents().then(_ => {
 			if (this.isVersionMode()) {
@@ -289,7 +294,7 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 				if (beforeunloadEvent) {
 					resolve(false);
 				} else {
-					this.cancelDialogConfig.enableSave = this.descriptionEditForm.canSave();
+					this.cancelDialogConfig.enableSave = !this.readonly && this.descriptionEditForm.canSave();
 
 					const dialogRef = this.dialog.open(DialogComponent, {
 						data: this.cancelDialogConfig,

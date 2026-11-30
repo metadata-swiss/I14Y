@@ -8,15 +8,16 @@
 			{{ data?.title | fallback: currentLanguage }}
 		</h2>
 	</div>
+	@let readonly = readonly$ | async;
 	<div class="header-actions">
 		<a
 			id="distributions-edit"
 			mat-button
 			obButton="secondary"
 			[queryParams]="{ from: from }"
-			[routerLink]="(cannotEdit$ | async) ? null : nav_value_edit"
+			[routerLink]="(readonly || (cannotEdit$ | async)) ? null : nav_value_edit"
 			[matTooltip]="((cannotEdit$ | async) ? null : 'i18n.tooltip.edit') | translate"
-			[disabled]="cannotEdit$ | async"
+			[disabled]="readonly || (cannotEdit$ | async)"
 		>
 			<mat-icon svgIcon="pencil"></mat-icon>
 			{{ "i18n.button.edit" | translate }}

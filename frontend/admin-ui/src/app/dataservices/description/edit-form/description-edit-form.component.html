@@ -1,4 +1,5 @@
 ﻿<form [formGroup]="form">
+	@let readonly = readonly$ | async;
 	@if (publicationLevelInfo?.level === publicationLevelEnum.Public) {
 		<div class="status-warning">
 			<ob-alert type="warning"> {{ "i18n.status.dataservice.published.warning" | translate }} </ob-alert>
@@ -285,7 +286,7 @@
 							type="button"
 							[attr.aria-label]="'i18n.button.remove.catalogue_link' | translate"
 							matTooltip="{{ 'i18n.button.remove.catalogue_link' | translate }}"
-							[disabled]="(cannotDelete$ | async)!"
+							[disabled]="readonly || (cannotDelete$ | async)!"
 							(click)="deleteCatalog(catalog)"
 						>
 							<mat-icon svgIcon="delete"></mat-icon>
@@ -307,7 +308,7 @@
 				"
 				[matTooltipDisabled]="(cannotEdit$ | async) === false"
 			>
-				<button mat-button obButton="secondary" [matMenuTriggerFor]="menu" [disabled]="!isEditMode || (cannotLinkCatalogue$ | async)!">
+				<button mat-button obButton="secondary" [matMenuTriggerFor]="menu" [disabled]="readonly || !isEditMode || (cannotLinkCatalogue$ | async)!">
 					<mat-icon svgIcon="plus"></mat-icon> {{ "i18n.button.link_catalogue" | translate }}
 				</button>
 
@@ -577,7 +578,7 @@
 			<button
 				id="description-save"
 				type="button"
-				[disabled]="!canSave()"
+				[disabled]="readonly || !canSave()"
 				(click)="onSave()"
 				mat-button
 				obButton="primary"
@@ -589,7 +590,7 @@
 		<button
 			id="description-saveandclose"
 			type="button"
-			[disabled]="!canSave()"
+			[disabled]="readonly || !canSave()"
 			(click)="onSaveAndClose()"
 			mat-button
 			obButton="primary"

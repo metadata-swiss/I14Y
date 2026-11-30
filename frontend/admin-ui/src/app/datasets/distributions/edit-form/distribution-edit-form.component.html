@@ -331,11 +331,12 @@
 				{{ "i18n.button.cancel" | translate }}
 			</button>
 		}
+		@let readonly = readonly$ | async;
 		@if (isEditMode) {
 			<button
 				id="distribution-save"
 				type="button"
-				[disabled]="!canSave()"
+				[disabled]="readonly || !canSave()"
 				mat-button
 				obButton="primary"
 				matTooltip=" {{ 'i18n.tooltip.save' | translate }}"
@@ -347,7 +348,7 @@
 		<button
 			id="distribution-saveandclose"
 			type="button"
-			[disabled]="!canSave()"
+			[disabled]="readonly || !canSave()"
 			mat-button
 			obButton="primary"
 			matTooltip=" {{ 'i18n.tooltip.save_and_close' | translate }}"

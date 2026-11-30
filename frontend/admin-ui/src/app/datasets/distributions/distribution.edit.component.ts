@@ -48,6 +48,7 @@ import {DcatDatasetInputModelMapper} from 'src/app/shared/mappers/dcatdatasetinp
 import {IdModelMapper} from 'src/app/shared/mappers/idmodelmapper';
 import {DatasetService} from '../services/dataset.service';
 import {FallbackPipe} from 'src/app/shared/fallback/fallback.pipe';
+import { AllowActionService } from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-distribution.edit',
@@ -94,7 +95,9 @@ export class DistributionEditComponent implements OnInit, AfterViewInit, OnDestr
 	private readonly plannedAvailabilityIdentifier = 'VOCAB_EU_PLANNED_AVAILABILITY';
 	private readonly unsubscribe$ = new Subject();
 	private readonly contentLanguages: readonly string[] = Languages.ContentLanguagesRm;
+	private readonly: boolean = false;
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly datasetsClient = inject(DatasetsClient);
 	private readonly datasetInputClient = inject(DatasetInputClient);
 	private readonly datasetService = inject(DatasetService);
@@ -128,6 +131,8 @@ export class DistributionEditComponent implements OnInit, AfterViewInit, OnDestr
 			this.UpdateModalDialog();
 			this.updateTitle();
 		});
+
+		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
 		this.datasetsClient.getById(this.datasetId).subscribe(response => {
 			this.dataset = response.result;
@@ -206,6 +211,10 @@ export class DistributionEditComponent implements OnInit, AfterViewInit, OnDestr
 				if (beforeunloadEvent) {
 					resolve(false);
 				} else {
+					if (this.readonly) {
+						this.cancelDialogConfig.enableSave = false;
+					}
+
 					const dialogRef = this.dialog.open(DialogComponent, {
 						data: this.cancelDialogConfig,
 						disableClose: true

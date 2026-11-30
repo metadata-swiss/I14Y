@@ -19,12 +19,13 @@ import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {SearchResourceType, DataServiceInputClient, DataServiceModel, Dataset, MultiLanguage} from '@I14Y-ch/bfs-iop-admin-web-api-client';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Subject} from 'rxjs';
+import {Observable, of, Subject} from 'rxjs';
 import {debounceTime, filter, takeUntil} from 'rxjs/operators';
 import {FallbackPipe} from '../fallback/fallback.pipe';
 import {PagedCatalogSearch} from '../helper/paged-catalog-search';
 import {FormControl, UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {IsIncludedValidators} from '../validators/is-included-validators';
+import {AllowActionService} from 'src/app/services/allow.action.service';
 
 @Component({
 	selector: 'app-edit-table-dataset-link',
@@ -46,6 +47,7 @@ export class EditTableDatasetLinkComponent implements OnInit, OnDestroy, OnChang
 	linkableDatasets = new PagedCatalogSearch([SearchResourceType.Dataset], () => this.dto.map(x => x.id));
 	dataSource = new MatTableDataSource<Dataset>(this.dto);
 	currentLanguage: string;
+	readonly$: Observable<boolean> = of(false);
 
 	COLUMN_SELECT = 'select';
 	COLUMN_TITLE = 'title';
@@ -69,6 +71,7 @@ export class EditTableDatasetLinkComponent implements OnInit, OnDestroy, OnChang
 	private selection = new SelectionModel<Dataset>(true, []);
 	private readonly unsubscribe$ = new Subject();
 
+	private readonly allowActionService = inject(AllowActionService);
 	private readonly dataServiceInputClient = inject(DataServiceInputClient);
 	private readonly fallback = inject(FallbackPipe);
 	private readonly translate = inject(TranslateService);
@@ -78,6 +81,7 @@ export class EditTableDatasetLinkComponent implements OnInit, OnDestroy, OnChang
 	}
 
 	ngOnInit(): void {
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 		this.filteredControl.valueChanges
 			.pipe(
 				filter(value => typeof value === 'string'),

@@ -15,7 +15,7 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Languages} from '../../../../../shared/ApplicationLanguage.enum';
 import {ObNotificationService} from '@oblique/oblique';
 import {ActivatedRoute} from '@angular/router';
-import {filter, map, Observable, Subject, switchMap, tap, EMPTY} from 'rxjs';
+import {filter, map, Observable, Subject, switchMap, tap, EMPTY, of} from 'rxjs';
 import {ArrayHelper} from 'src/app/shared/helper/array-helper';
 import {DialogComponent, DialogType} from 'src/app/shared/dialog/dialog.component';
 import {TranslateService} from '@ngx-translate/core';
@@ -35,6 +35,7 @@ export class StructureDetailEditComponent {
 	@ViewChild(StructureDetailEditFormComponent, {static: true}) structureEditForm!: StructureDetailEditFormComponent;
 	@Input() selectedClassUri?: string;
 	@Input() selectedDto!: SchemaClass | SchemaProperty;
+	@Input() readonly$: Observable<boolean> = of(false);
 	@Output() updateDto = new EventEmitter<SchemaClass | SchemaProperty>();
 
 	isEditMode = model<boolean>();

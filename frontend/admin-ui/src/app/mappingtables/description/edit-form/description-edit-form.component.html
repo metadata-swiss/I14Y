@@ -1,4 +1,5 @@
 ﻿<form [formGroup]="form">
+	@let readonly = readonly$ | async;
 	<div class="ob-flex">
 		<div class="ob-grow-6">
 			<h2>{{ "i18n.title.details" | translate }}</h2>
@@ -61,7 +62,12 @@
 
 	@if (dto.identifiers && !isVersionMode()) {
 		<div>
-			<app-edit-identifier [dto]="dto" [form]="form" [isIdentifierEditionDisabled]="isIdentifierEditionDisabled()" [isFirstIdentifierLocked]="isFirstIdentifierLocked()"></app-edit-identifier>
+			<app-edit-identifier
+				[dto]="dto"
+				[form]="form"
+				[isIdentifierEditionDisabled]="isIdentifierEditionDisabled()"
+				[isFirstIdentifierLocked]="isFirstIdentifierLocked()"
+			></app-edit-identifier>
 		</div>
 	}
 
@@ -297,7 +303,7 @@
 						<input #importCsv type="file" hidden (change)="handleImport($event.target.files, importCsv, mappingRelationsDataFormatEnum.Csv)" accept=".csv" />
 						<button
 							id="importbutton"
-							[disabled]="!canImport()"
+							[disabled]="readonly || !canImport()"
 							mat-button
 							obButton="secondary"
 							#buttonMenuTrigger="matMenuTrigger"
@@ -323,7 +329,7 @@
 						obButton="secondary"
 						id="delete-all-mappingrelations"
 						(click)="deleteAllRelations()"
-						[disabled]="!mappingRelations || mappingRelations.length === 0"
+						[disabled]="readonly || !mappingRelations || mappingRelations.length === 0"
 					>
 						{{ "i18n.button.delete_all_entries" | translate }}
 						<mat-icon svgIcon="delete"></mat-icon>
@@ -373,7 +379,7 @@
 			<button
 				id="description-save"
 				type="button"
-				[disabled]="!canSave()"
+				[disabled]="readonly || !canSave()"
 				(click)="onSave()"
 				mat-button
 				obButton="primary"
@@ -385,7 +391,7 @@
 		<button
 			id="description-saveandclose"
 			type="button"
-			[disabled]="!canSave()"
+			[disabled]="readonly || !canSave()"
 			(click)="onSaveAndClose()"
 			mat-button
 			obButton="primary"

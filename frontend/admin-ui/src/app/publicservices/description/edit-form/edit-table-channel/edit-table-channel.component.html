@@ -1,3 +1,4 @@
+@let readonly = readonly$ | async;
 <table
 	aria-label="table"
 	mat-table
@@ -66,7 +67,7 @@
 						mat-icon-button
 						matTooltip="{{ 'i18n.tooltip.delete_selected' | translate }}"
 						(click)="onRemoveSelectedRows()"
-						[disabled]="!hasSelectedRows()"
+						[disabled]="readonly || !hasSelectedRows()"
 						type="button"
 					>
 						<mat-icon svgIcon="delete" class="ob-icon"></mat-icon>
@@ -78,7 +79,7 @@
 						obButton="secondary"
 						mat-icon-button
 						(click)="onAddRow()"
-						[disabled]="hasSelectedRows()"
+						[disabled]="readonly || hasSelectedRows()"
 						matTooltip="{{ 'i18n.tooltip.addrow' | translate }}"
 						type="button"
 					>
@@ -95,7 +96,7 @@
 						obButton="secondary"
 						mat-icon-button
 						matTooltip="{{ 'i18n.tooltip.edit' | translate }}"
-						[disabled]="hasSelectedRows()"
+						[disabled]="readonly || hasSelectedRows()"
 						(click)="onEditRow(element)"
 					>
 						<mat-icon svgIcon="pencil" class="ob-icon"></mat-icon>
@@ -106,7 +107,7 @@
 						id="channel-remove-button-{{ i }}"
 						obButton="secondary"
 						mat-icon-button
-						[disabled]="hasSelectedRows()"
+						[disabled]="readonly || hasSelectedRows()"
 						matTooltip="{{ 'i18n.button.remove.tooltip' | translate }}"
 						type="button"
 						(click)="onRemoveRow(element)"
