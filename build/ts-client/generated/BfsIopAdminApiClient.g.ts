@@ -3950,21 +3950,21 @@ export class ConceptViewClient extends Extensions.ApiClientBase {
      * Searches code list entries for a given concept and language, applying optional query text,
     filters, and paging parameters.
      * @param id The id of the codelist concept.
-     * @param language The language code used to localize the code list entries.
+     * @param language (optional) The language the query is matched in. Omit it to match in every language.
      * @param query (optional) Optional free-text query used to filter the code list entries.
      * @param filters (optional) Optional list of filter expressions applied when searching code list entries.
      * @param page (optional) The number of the result page to return.
      * @param pageSize (optional) The size of each result page.
      * @return OK
      */
-    getCodelistEntriesSearchByIdAndLanguageAndQueryAndFiltersAndPageAndPageSize(id: string, language: string, query: string | undefined, filters: string[] | undefined, page: number | undefined, pageSize: number | undefined): Observable<SwaggerResponse<CodeListEntrySearchResultEntryModel[]>> {
+    getCodelistEntriesSearchByIdAndLanguageAndQueryAndFiltersAndPageAndPageSize(id: string, language: string | undefined, query: string | undefined, filters: string[] | undefined, page: number | undefined, pageSize: number | undefined): Observable<SwaggerResponse<CodeListEntrySearchResultEntryModel[]>> {
         let url_ = this.baseUrl + "/api/ConceptView/{id}/codelist-entries/search?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        if (language === undefined || language === null)
-            throw new globalThis.Error("The parameter 'language' must be defined and cannot be null.");
-        else
+        if (language === null)
+            throw new globalThis.Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
             url_ += "language=" + encodeURIComponent("" + language) + "&";
         if (query === null)
             throw new globalThis.Error("The parameter 'query' cannot be null.");
@@ -19178,6 +19178,7 @@ export enum IdentifierVersionExistsResultObjectType {
 }
 
 export class IopConceptModel implements IIopConceptModel {
+    codeListEntries?: CodeListEntryModel[] | undefined;
     codeListEntryDefaultSortProperty?: CodeListEntrySortProperty | undefined;
     codeListEntryValueMaxLength?: number | undefined;
     codeListEntryValueType?: CodeListEntryValueType | undefined;
@@ -19223,6 +19224,11 @@ export class IopConceptModel implements IIopConceptModel {
 
     init(_data?: any) {
         if (_data) {
+            if (Array.isArray(_data["codeListEntries"])) {
+                this.codeListEntries = [] as any;
+                for (let item of _data["codeListEntries"])
+                    this.codeListEntries!.push(CodeListEntryModel.fromJS(item));
+            }
             this.codeListEntryDefaultSortProperty = _data["codeListEntryDefaultSortProperty"];
             this.codeListEntryValueMaxLength = _data["codeListEntryValueMaxLength"];
             this.codeListEntryValueType = _data["codeListEntryValueType"];
@@ -19292,6 +19298,11 @@ export class IopConceptModel implements IIopConceptModel {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.codeListEntries)) {
+            data["codeListEntries"] = [];
+            for (let item of this.codeListEntries)
+                data["codeListEntries"].push(item ? item.toJSON() : undefined as any);
+        }
         data["codeListEntryDefaultSortProperty"] = this.codeListEntryDefaultSortProperty;
         data["codeListEntryValueMaxLength"] = this.codeListEntryValueMaxLength;
         data["codeListEntryValueType"] = this.codeListEntryValueType;
@@ -19354,6 +19365,7 @@ export class IopConceptModel implements IIopConceptModel {
 }
 
 export interface IIopConceptModel {
+    codeListEntries?: CodeListEntryModel[] | undefined;
     codeListEntryDefaultSortProperty?: CodeListEntrySortProperty | undefined;
     codeListEntryValueMaxLength?: number | undefined;
     codeListEntryValueType?: CodeListEntryValueType | undefined;
@@ -19965,6 +19977,7 @@ export class MappingTableModel implements IMappingTableModel {
     publisher!: IdentifierNameModel | undefined;
     registrationStatus?: RegistrationStatus;
     registrationStatusProposal?: RegistrationStatus | undefined;
+    relations?: MappingRelationModel[] | undefined;
     responsibleDeputy?: IopPersonModel | undefined;
     responsiblePerson!: IopPersonModel | undefined;
     system!: SystemInfoModel | undefined;
@@ -20010,6 +20023,11 @@ export class MappingTableModel implements IMappingTableModel {
             this.publisher = _data["publisher"] ? IdentifierNameModel.fromJS(_data["publisher"]) : undefined as any;
             this.registrationStatus = _data["registrationStatus"];
             this.registrationStatusProposal = _data["registrationStatusProposal"];
+            if (Array.isArray(_data["relations"])) {
+                this.relations = [] as any;
+                for (let item of _data["relations"])
+                    this.relations!.push(MappingRelationModel.fromJS(item));
+            }
             this.responsibleDeputy = _data["responsibleDeputy"] ? IopPersonModel.fromJS(_data["responsibleDeputy"]) : undefined as any;
             this.responsiblePerson = _data["responsiblePerson"] ? IopPersonModel.fromJS(_data["responsiblePerson"]) : undefined as any;
             this.system = _data["system"] ? SystemInfoModel.fromJS(_data["system"]) : undefined as any;
@@ -20059,6 +20077,11 @@ export class MappingTableModel implements IMappingTableModel {
         data["publisher"] = this.publisher ? this.publisher.toJSON() : undefined as any;
         data["registrationStatus"] = this.registrationStatus;
         data["registrationStatusProposal"] = this.registrationStatusProposal;
+        if (Array.isArray(this.relations)) {
+            data["relations"] = [];
+            for (let item of this.relations)
+                data["relations"].push(item ? item.toJSON() : undefined as any);
+        }
         data["responsibleDeputy"] = this.responsibleDeputy ? this.responsibleDeputy.toJSON() : undefined as any;
         data["responsiblePerson"] = this.responsiblePerson ? this.responsiblePerson.toJSON() : undefined as any;
         data["system"] = this.system ? this.system.toJSON() : undefined as any;
@@ -20089,6 +20112,7 @@ export interface IMappingTableModel {
     publisher: IdentifierNameModel | undefined;
     registrationStatus?: RegistrationStatus;
     registrationStatusProposal?: RegistrationStatus | undefined;
+    relations?: MappingRelationModel[] | undefined;
     responsibleDeputy?: IopPersonModel | undefined;
     responsiblePerson: IopPersonModel | undefined;
     system: SystemInfoModel | undefined;

@@ -978,6 +978,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "includeCodeListEntries",
+            "in": "query",
+            "description": "Valid for concepts of the type CodeList only.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -3625,7 +3634,6 @@
             "name": "language",
             "in": "query",
             "description": "",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -3752,7 +3760,6 @@
             "name": "language",
             "in": "query",
             "description": "",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -12450,6 +12457,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "includeRelations",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -14984,6 +14999,71 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/MappingTables/{id}/export": {
+      "get": {
+        "tags": [
+          "MappingTables"
+        ],
+        "summary": "Exports a mapping table in the Json format.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the mapping table",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataFormat",
+            "in": "query",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DataFormat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
@@ -17697,7 +17777,7 @@
           {
             "name": "publishers",
             "in": "query",
-            "description": "Only results with one of the specified publishers are returned",
+            "description": "Only results with one of the specified publishers are returned: their identifier, or for a publisher without identifier the searchKey of its publisher count",
             "schema": {
               "type": "array",
               "items": {
@@ -17733,6 +17813,17 @@
             "description": "Only results for datasets are returned.",
             "schema": {
               "$ref": "#/components/schemas/SearchStructureOption"
+            }
+          },
+          {
+            "name": "tenants",
+            "in": "query",
+            "description": "Only results owned by one of the specified tenants (by identifier) are returned",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -17963,7 +18054,7 @@
           {
             "name": "publishers",
             "in": "query",
-            "description": "Only results with one of the specified publishers are counted",
+            "description": "Only results with one of the specified publishers are counted: their identifier, or for a publisher without identifier the searchKey of its publisher count",
             "schema": {
               "type": "array",
               "items": {
@@ -17999,6 +18090,17 @@
             "description": "Only results for datasets are returned.",
             "schema": {
               "$ref": "#/components/schemas/SearchStructureOption"
+            }
+          },
+          {
+            "name": "tenants",
+            "in": "query",
+            "description": "Only results owned by one of the specified tenants (by identifier) are counted",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -20892,6 +20994,26 @@
         },
         "additionalProperties": false
       },
+      "IdentifierNameModelSearchCountResultItem": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "$ref": "#/components/schemas/IdentifierNameModel"
+          },
+          "searchKey": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "IdentifierVersionExistsModel": {
         "type": "object",
         "properties": {
@@ -21086,6 +21208,13 @@
         ],
         "type": "object",
         "properties": {
+          "codeListEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeListEntryModel"
+            },
+            "nullable": true
+          },
           "codeListEntryDefaultSortProperty": {
             "$ref": "#/components/schemas/CodeListEntrySortProperty"
           },
@@ -21505,6 +21634,13 @@
           },
           "registrationStatusProposal": {
             "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappingRelationModel"
+            },
+            "nullable": true
           },
           "responsibleDeputy": {
             "$ref": "#/components/schemas/IopPersonModel"
@@ -22405,7 +22541,7 @@
           "publishers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AgentModelSearchCountResultItem"
+              "$ref": "#/components/schemas/IdentifierNameModelSearchCountResultItem"
             },
             "nullable": true
           },
@@ -22427,6 +22563,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SearchStructureOptionSearchCountResultItem"
+            },
+            "nullable": true
+          },
+          "tenants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentModelSearchCountResultItem"
             },
             "nullable": true
           },
@@ -22544,7 +22687,7 @@
             "$ref": "#/components/schemas/PublicationLevel"
           },
           "publisher": {
-            "$ref": "#/components/schemas/AgentModel"
+            "$ref": "#/components/schemas/IdentifierNameModel"
           },
           "registrationStatus": {
             "$ref": "#/components/schemas/RegistrationStatus"

@@ -187,17 +187,19 @@ namespace Bfs.Iop.Core.ApiClient
         /// <summary>
         /// Gets the concept with the specified id.
         /// </summary>
+        /// <param name="includeCodeListEntries">Valid for concepts of the type CodeList only.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAsync(System.Guid id);
+        System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAndIncludeCodeListEntriesAsync(System.Guid id, bool? includeCodeListEntries);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
         /// Gets the concept with the specified id.
         /// </summary>
+        /// <param name="includeCodeListEntries">Valid for concepts of the type CodeList only.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAsync(System.Guid id, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAndIncludeCodeListEntriesAsync(System.Guid id, bool? includeCodeListEntries, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Updates the concept with the specified id.
@@ -1734,12 +1736,12 @@ namespace Bfs.Iop.Core.ApiClient
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAsync(System.Guid id);
+        System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAndIncludeRelationsAsync(System.Guid id, bool? includeRelations);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAsync(System.Guid id, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAndIncludeRelationsAsync(System.Guid id, bool? includeRelations, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Updates the mapping table with the specified id.
@@ -2070,6 +2072,23 @@ namespace Bfs.Iop.Core.ApiClient
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<FileResponse> GetMappingTablesRelationsExportByIdAndDataFormatAsync(System.Guid id, MappingRelationsDataFormat dataFormat, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Exports a mapping table in the Json format.
+        /// </summary>
+        /// <param name="id">The id of the mapping table</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<FileResponse> GetMappingTablesExportByIdAndDataFormatAsync(System.Guid id, DataFormat dataFormat);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Exports a mapping table in the Json format.
+        /// </summary>
+        /// <param name="id">The id of the mapping table</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<FileResponse> GetMappingTablesExportByIdAndDataFormatAsync(System.Guid id, DataFormat dataFormat, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2431,10 +2450,11 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levels">Only results with one of the specified publication levels (Unit, I14Y Public) are returned</param>
         /// <param name="levelProposals">Only results with the proposal publication (I14Y Public) is returned</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are returned</param>
+        /// <param name="publishers">Only results with one of the specified publishers are returned: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are returned</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are returned</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are returned</param>
         /// <param name="types">Only results with one of the specified types are returned</param>
         /// <param name="sort">The order of the results; relevance when not specified</param>
@@ -2442,7 +2462,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="pageSize">The size of each result page</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize);
+        System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2461,10 +2481,11 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levels">Only results with one of the specified publication levels (Unit, I14Y Public) are returned</param>
         /// <param name="levelProposals">Only results with the proposal publication (I14Y Public) is returned</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are returned</param>
+        /// <param name="publishers">Only results with one of the specified publishers are returned: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are returned</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are returned</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are returned</param>
         /// <param name="types">Only results with one of the specified types are returned</param>
         /// <param name="sort">The order of the results; relevance when not specified</param>
@@ -2472,7 +2493,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="pageSize">The size of each result page</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Get the counter for each possible filter values corresponding to a search query
@@ -2490,15 +2511,16 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levelProposals">Only results with the proposal publication is returned</param>
         /// <param name="licenses">Only results with at least one distribution providing one of the specified licenses are counted</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are counted</param>
+        /// <param name="publishers">Only results with one of the specified publishers are counted: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are counted</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are counted</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are counted</param>
         /// <param name="types">Only results corresponding to one of the specified types are counted</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types);
+        System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2517,15 +2539,16 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levelProposals">Only results with the proposal publication is returned</param>
         /// <param name="licenses">Only results with at least one distribution providing one of the specified licenses are counted</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are counted</param>
+        /// <param name="publishers">Only results with one of the specified publishers are counted: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are counted</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are counted</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are counted</param>
         /// <param name="types">Only results corresponding to one of the specified types are counted</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Returns the number of incoming references ("relations" count) for each of the given
@@ -4021,20 +4044,22 @@ namespace Bfs.Iop.Core.ApiClient
         /// <summary>
         /// Gets the concept with the specified id.
         /// </summary>
+        /// <param name="includeCodeListEntries">Valid for concepts of the type CodeList only.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAsync(System.Guid id)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAndIncludeCodeListEntriesAsync(System.Guid id, bool? includeCodeListEntries)
         {
-            return GetConceptsByIdAsync(id, System.Threading.CancellationToken.None);
+            return GetConceptsByIdAndIncludeCodeListEntriesAsync(id, includeCodeListEntries, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
         /// Gets the concept with the specified id.
         /// </summary>
+        /// <param name="includeCodeListEntries">Valid for concepts of the type CodeList only.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAsync(System.Guid id, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<IopConceptModel>> GetConceptsByIdAndIncludeCodeListEntriesAsync(System.Guid id, bool? includeCodeListEntries, System.Threading.CancellationToken cancellationToken)
         {
             if (id == null)
                 throw new System.ArgumentNullException("id");
@@ -4053,6 +4078,12 @@ namespace Bfs.Iop.Core.ApiClient
                     // Operation Path: "api/Concepts/{id}"
                     urlBuilder_.Append("api/Concepts/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (includeCodeListEntries != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeCodeListEntries")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeCodeListEntries, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     await PrepareRequestAsync(client_, request_, urlBuilder_, cancellationToken).ConfigureAwait(false);
 
@@ -6701,9 +6732,6 @@ namespace Bfs.Iop.Core.ApiClient
             if (id == null)
                 throw new System.ArgumentNullException("id");
 
-            if (language == null)
-                throw new System.ArgumentNullException("language");
-
             var client_ = await CreateHttpClientAsync(cancellationToken).ConfigureAwait(false);
             var disposeClient_ = true;
             try
@@ -6720,7 +6748,10 @@ namespace Bfs.Iop.Core.ApiClient
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/codelist-entries/search");
                     urlBuilder_.Append('?');
-                    urlBuilder_.Append(System.Uri.EscapeDataString("language")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(language, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (language != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("language")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(language, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
                     if (query != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("query")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(query, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -6852,9 +6883,6 @@ namespace Bfs.Iop.Core.ApiClient
             if (id == null)
                 throw new System.ArgumentNullException("id");
 
-            if (language == null)
-                throw new System.ArgumentNullException("language");
-
             if (dataFormat == null)
                 throw new System.ArgumentNullException("dataFormat");
 
@@ -6874,7 +6902,10 @@ namespace Bfs.Iop.Core.ApiClient
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/codelist-entries/search/export");
                     urlBuilder_.Append('?');
-                    urlBuilder_.Append(System.Uri.EscapeDataString("language")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(language, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (language != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("language")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(language, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
                     if (query != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("query")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(query, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -16628,15 +16659,15 @@ namespace Bfs.Iop.Core.ApiClient
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAsync(System.Guid id)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAndIncludeRelationsAsync(System.Guid id, bool? includeRelations)
         {
-            return GetMappingTablesByIdAsync(id, System.Threading.CancellationToken.None);
+            return GetMappingTablesByIdAndIncludeRelationsAsync(id, includeRelations, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAsync(System.Guid id, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<MappingTableModel>> GetMappingTablesByIdAndIncludeRelationsAsync(System.Guid id, bool? includeRelations, System.Threading.CancellationToken cancellationToken)
         {
             if (id == null)
                 throw new System.ArgumentNullException("id");
@@ -16655,6 +16686,12 @@ namespace Bfs.Iop.Core.ApiClient
                     // Operation Path: "api/MappingTables/{id}"
                     urlBuilder_.Append("api/MappingTables/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (includeRelations != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeRelations")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeRelations, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     await PrepareRequestAsync(client_, request_, urlBuilder_, cancellationToken).ConfigureAwait(false);
 
@@ -19331,6 +19368,127 @@ namespace Bfs.Iop.Core.ApiClient
                     urlBuilder_.Append("api/MappingTables/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/relations/export");
+                    urlBuilder_.Append('?');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("dataFormat")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(dataFormat, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Length--;
+
+                    await PrepareRequestAsync(client_, request_, urlBuilder_, cancellationToken).ConfigureAwait(false);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    await PrepareRequestAsync(client_, request_, url_, cancellationToken).ConfigureAwait(false);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        await ProcessResponseAsync(client_, response_, cancellationToken).ConfigureAwait(false);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200 || status_ == 206)
+                        {
+                            var responseStream_ = response_.Content == null ? System.IO.Stream.Null : await ReadAsStreamAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            var fileResponse_ = new FileResponse(status_, headers_, responseStream_, client_, response_);
+                            disposeClient_ = false; disposeResponse_ = false; // response and client are disposed by FileResponse
+                            return fileResponse_;
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 500)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("Internal Server Error", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Exports a mapping table in the Json format.
+        /// </summary>
+        /// <param name="id">The id of the mapping table</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<FileResponse> GetMappingTablesExportByIdAndDataFormatAsync(System.Guid id, DataFormat dataFormat)
+        {
+            return GetMappingTablesExportByIdAndDataFormatAsync(id, dataFormat, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Exports a mapping table in the Json format.
+        /// </summary>
+        /// <param name="id">The id of the mapping table</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<FileResponse> GetMappingTablesExportByIdAndDataFormatAsync(System.Guid id, DataFormat dataFormat, System.Threading.CancellationToken cancellationToken)
+        {
+            if (id == null)
+                throw new System.ArgumentNullException("id");
+
+            if (dataFormat == null)
+                throw new System.ArgumentNullException("dataFormat");
+
+            var client_ = await CreateHttpClientAsync(cancellationToken).ConfigureAwait(false);
+            var disposeClient_ = true;
+            try
+            {
+                using (var request_ = await CreateHttpRequestMessageAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                
+                    // Operation Path: "api/MappingTables/{id}/export"
+                    urlBuilder_.Append("api/MappingTables/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/export");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("dataFormat")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(dataFormat, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Length--;
@@ -22437,10 +22595,11 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levels">Only results with one of the specified publication levels (Unit, I14Y Public) are returned</param>
         /// <param name="levelProposals">Only results with the proposal publication (I14Y Public) is returned</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are returned</param>
+        /// <param name="publishers">Only results with one of the specified publishers are returned: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are returned</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are returned</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are returned</param>
         /// <param name="types">Only results with one of the specified types are returned</param>
         /// <param name="sort">The order of the results; relevance when not specified</param>
@@ -22448,9 +22607,9 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="pageSize">The size of each result page</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize)
         {
-            return GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAndSortAndPageAndPageSizeAsync(language, query, accessRights, attributedAgents, businessEvents, dcatCatalogs, conceptValueTypes, formats, keywords, licenses, levels, levelProposals, lifeEvents, publishers, statuses, statusProposals, structure, themes, types, sort, page, pageSize, System.Threading.CancellationToken.None);
+            return GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAndSortAndPageAndPageSizeAsync(language, query, accessRights, attributedAgents, businessEvents, dcatCatalogs, conceptValueTypes, formats, keywords, licenses, levels, levelProposals, lifeEvents, publishers, statuses, statusProposals, structure, tenants, themes, types, sort, page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -22470,10 +22629,11 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levels">Only results with one of the specified publication levels (Unit, I14Y Public) are returned</param>
         /// <param name="levelProposals">Only results with the proposal publication (I14Y Public) is returned</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are returned</param>
+        /// <param name="publishers">Only results with one of the specified publishers are returned: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are returned</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are returned</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are returned</param>
         /// <param name="types">Only results with one of the specified types are returned</param>
         /// <param name="sort">The order of the results; relevance when not specified</param>
@@ -22481,7 +22641,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="pageSize">The size of each result page</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<SearchResultModel>>> GetSearchByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLicensesAndLevelsAndLevelProposalsAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAndSortAndPageAndPageSizeAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, CatalogSearchSort? sort, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = await CreateHttpClientAsync(cancellationToken).ConfigureAwait(false);
             var disposeClient_ = true;
@@ -22564,6 +22724,10 @@ namespace Bfs.Iop.Core.ApiClient
                     if (structure != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("structure")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(structure, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (tenants != null)
+                    {
+                            foreach (var item_ in tenants) { urlBuilder_.Append(System.Uri.EscapeDataString("tenants")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
                     }
                     if (themes != null)
                     {
@@ -22665,17 +22829,18 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levelProposals">Only results with the proposal publication is returned</param>
         /// <param name="licenses">Only results with at least one distribution providing one of the specified licenses are counted</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are counted</param>
+        /// <param name="publishers">Only results with one of the specified publishers are counted: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are counted</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are counted</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are counted</param>
         /// <param name="types">Only results corresponding to one of the specified types are counted</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types)
+        public virtual System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types)
         {
-            return GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAsync(language, query, accessRights, attributedAgents, businessEvents, dcatCatalogs, conceptValueTypes, formats, keywords, levels, levelProposals, licenses, lifeEvents, publishers, statuses, statusProposals, structure, themes, types, System.Threading.CancellationToken.None);
+            return GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAsync(language, query, accessRights, attributedAgents, businessEvents, dcatCatalogs, conceptValueTypes, formats, keywords, levels, levelProposals, licenses, lifeEvents, publishers, statuses, statusProposals, structure, tenants, themes, types, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -22695,15 +22860,16 @@ namespace Bfs.Iop.Core.ApiClient
         /// <param name="levelProposals">Only results with the proposal publication is returned</param>
         /// <param name="licenses">Only results with at least one distribution providing one of the specified licenses are counted</param>
         /// <param name="lifeEvents">Only results corresponding to one of the specified life events are returned</param>
-        /// <param name="publishers">Only results with one of the specified publishers are counted</param>
+        /// <param name="publishers">Only results with one of the specified publishers are counted: their identifier, or for a publisher without identifier the searchKey of its publisher count</param>
         /// <param name="statuses">Only results with one of the specified registration statuses are counted</param>
         /// <param name="statusProposals">Only results with one of the proposals registration statuses are returned</param>
         /// <param name="structure">Only results for datasets are returned.</param>
+        /// <param name="tenants">Only results owned by one of the specified tenants (by identifier) are counted</param>
         /// <param name="themes">Only results corresponding to one of the specified themes are counted</param>
         /// <param name="types">Only results corresponding to one of the specified types are counted</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SwaggerResponse<SearchCountResultModel>> GetSearchCountByLanguageAndQueryAndAccessRightsAndAttributedAgentsAndBusinessEventsAndDcatCatalogsAndConceptValueTypesAndFormatsAndKeywordsAndLevelsAndLevelProposalsAndLicensesAndLifeEventsAndPublishersAndStatusesAndStatusProposalsAndStructureAndTenantsAndThemesAndTypesAsync(string language, string query, System.Collections.Generic.IEnumerable<string> accessRights, System.Collections.Generic.IEnumerable<string> attributedAgents, System.Collections.Generic.IEnumerable<string> businessEvents, System.Collections.Generic.IEnumerable<System.Guid> dcatCatalogs, System.Collections.Generic.IEnumerable<ConceptType> conceptValueTypes, System.Collections.Generic.IEnumerable<string> formats, System.Collections.Generic.IEnumerable<string> keywords, System.Collections.Generic.IEnumerable<PublicationLevel> levels, System.Collections.Generic.IEnumerable<PublicationLevel> levelProposals, System.Collections.Generic.IEnumerable<string> licenses, System.Collections.Generic.IEnumerable<string> lifeEvents, System.Collections.Generic.IEnumerable<string> publishers, System.Collections.Generic.IEnumerable<RegistrationStatus> statuses, System.Collections.Generic.IEnumerable<RegistrationStatus> statusProposals, SearchStructureOption? structure, System.Collections.Generic.IEnumerable<string> tenants, System.Collections.Generic.IEnumerable<string> themes, System.Collections.Generic.IEnumerable<SearchResourceType> types, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = await CreateHttpClientAsync(cancellationToken).ConfigureAwait(false);
             var disposeClient_ = true;
@@ -22786,6 +22952,10 @@ namespace Bfs.Iop.Core.ApiClient
                     if (structure != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("structure")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(structure, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (tenants != null)
+                    {
+                            foreach (var item_ in tenants) { urlBuilder_.Append(System.Uri.EscapeDataString("tenants")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
                     }
                     if (themes != null)
                     {
