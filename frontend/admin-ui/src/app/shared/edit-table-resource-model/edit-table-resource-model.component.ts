@@ -75,7 +75,7 @@ export class EditTableResourceModelComponent implements AfterViewInit, OnInit, O
 	}
 
 	ngOnInit(): void {
-		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$), startWith(false));
+		this.readonly$ = this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$));
 	}
 
 	ngAfterViewInit(): void {
