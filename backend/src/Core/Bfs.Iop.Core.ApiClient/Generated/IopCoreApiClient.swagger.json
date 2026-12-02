@@ -19976,6 +19976,13 @@
         ],
         "type": "object",
         "properties": {
+          "datasets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdTitleModel"
+            },
+            "nullable": true
+          },
           "description": {
             "$ref": "#/components/schemas/MultiLanguageModel"
           },
@@ -20950,6 +20957,22 @@
             "format": "uuid"
           },
           "name": {
+            "$ref": "#/components/schemas/MultiLanguageModel"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IdTitleModel": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
             "$ref": "#/components/schemas/MultiLanguageModel"
           }
         },

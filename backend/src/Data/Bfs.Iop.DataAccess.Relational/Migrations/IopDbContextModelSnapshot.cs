@@ -847,6 +847,46 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                     b.ToTable("dcat_catalog", "data");
                 });
 
+            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogDataService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CreationType")
+                        .HasColumnType("integer")
+                        .HasColumnName("creation_type");
+
+                    b.Property<Guid>("DataServiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("data_service_id");
+
+                    b.Property<Guid>("DcatCatalogId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dcat_catalog_id");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dcat_catalog_data_service");
+
+                    b.HasIndex("DataServiceId")
+                        .HasDatabaseName("ix_dcat_catalog_data_service_data_service_id");
+
+                    b.HasIndex("DcatCatalogId", "DataServiceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_dcat_catalog_data_service_dcat_catalog_id_data_service_id");
+
+                    b.ToTable("dcat_catalog_data_service", "data");
+                });
+
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogDataset", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3425,6 +3465,27 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogDataService", b =>
+                {
+                    b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.DataService", "DataService")
+                        .WithMany()
+                        .HasForeignKey("DataServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dcat_catalog_data_service_data_service_data_service_id");
+
+                    b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalog", "DcatCatalog")
+                        .WithMany("DataServices")
+                        .HasForeignKey("DcatCatalogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dcat_catalog_data_service_dcat_catalog_dcat_catalog_id");
+
+                    b.Navigation("DataService");
+
+                    b.Navigation("DcatCatalog");
+                });
+
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogDataset", b =>
                 {
                     b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.Dataset", "Dataset")
@@ -4759,6 +4820,8 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
 
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalog", b =>
                 {
+                    b.Navigation("DataServices");
+
                     b.Navigation("Datasets");
                 });
 

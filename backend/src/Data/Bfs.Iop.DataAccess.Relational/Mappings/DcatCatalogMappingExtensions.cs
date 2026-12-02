@@ -13,6 +13,11 @@ internal static class DcatCatalogMappingExtensions
 
         return new()
         {
+            DataServices = [.. entity.DataServices.Select(ds => new IdTitleModel
+            {
+                Id = ds.DataServiceId,
+                Title = ds.DataService?.Title.MapToMultiLanguageModel()
+            })],
             Datasets = [.. entity.Datasets.Select(d => new IdTitleModel
             {
                 Id = d.DatasetId,

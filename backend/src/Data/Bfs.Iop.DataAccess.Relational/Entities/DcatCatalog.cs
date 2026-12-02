@@ -2,6 +2,8 @@
 
 internal class DcatCatalog : EntityBase, IOwnedEntity, IMainEntity
 {
+    public ICollection<DcatCatalogDataService> DataServices { get; set; } = [];
+
     public ICollection<DcatCatalogDataset> Datasets { get; set; } = [];
 
     public MultiLanguage Description { get; set; } = null!;
