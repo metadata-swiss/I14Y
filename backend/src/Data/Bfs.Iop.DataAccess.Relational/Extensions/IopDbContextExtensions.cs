@@ -175,7 +175,9 @@ internal static class IopDbContextExtensions
 
         query = query
             .Include(x => x.Tenant)
-            .Include(x => x.Publisher);
+            .Include(x => x.Publisher)
+            .Include(x => x.Datasets)
+                .ThenInclude(d => d.Dataset);
 
         return query
             .Where(filter);

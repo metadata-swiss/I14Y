@@ -2,6 +2,8 @@
 {
     public sealed record DcatCatalogModel
     {
+        public IReadOnlyCollection<IdTitleModel> Datasets { get; init; } = [];
+
         public required MultiLanguageModel Description { get; init; }
 
         public Guid Id { get; init; }

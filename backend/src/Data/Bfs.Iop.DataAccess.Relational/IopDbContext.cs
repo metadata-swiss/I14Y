@@ -141,6 +141,8 @@ internal sealed class IopDbContext : DbContext
 
         modelBuilder.ApplyConfiguration(new DcatCatalogEntityTypeConfiguration());
 
+        modelBuilder.ApplyConfiguration(new DcatCatalogDatasetEntityTypeConfiguration());
+
         modelBuilder.ApplyConfiguration(new DcatCatalogRecordEntityTypeConfiguration());
 
         modelBuilder.ApplyConfiguration(new DcatCatalogResourceEntityTypeConfiguration());
