@@ -36,7 +36,7 @@
     "@foblex/utils": "~1.1.1",
     "@ngx-translate/core": "~17.0.0",
     "@oblique/oblique": "~15.1.3",
-    "@typescript-eslint/utils": "^8.58.0",
+    "@typescript-eslint/utils": "^8.74.0",
     "date-fns": "^4.4.0",
     "fuse.js": "^7.3.0",
     "js-cookie": "~3.0.7",
@@ -61,9 +61,9 @@
     "@schematics/angular": "~21.2.28",
     "@types/jasmine": "~6.0.0",
     "@types/node": "^25.5.0",
-    "@typescript-eslint/eslint-plugin": "^8.58.0",
-    "@typescript-eslint/parser": "^8.58.0",
-    "eslint": "^10.1.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "jasmine-core": "~6.1.0",
@@ -77,6 +77,8 @@
     "piscina": "5.3.2",
     "undici": "7.30.1",
     "postcss": "8.5.29",
-    "less": "4.9.1"
+    "less": "4.9.1",
+    "minimatch": "11.0.10",
+    "glob": "14.0.7"
   }
 }
