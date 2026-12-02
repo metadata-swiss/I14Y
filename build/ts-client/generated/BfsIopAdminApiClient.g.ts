@@ -17271,7 +17271,8 @@ export interface IDcatCatalog {
 }
 
 export class DcatCatalogModel implements IDcatCatalogModel {
-    datasets?: IdTitleModel[] | undefined;
+    dataServices?: IdModel[] | undefined;
+    datasets?: IdModel[] | undefined;
     description!: MultiLanguageModel | undefined;
     id?: string;
     publisher!: IdentifierNameModel | undefined;
@@ -17291,10 +17292,15 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 
     init(_data?: any) {
         if (_data) {
+            if (Array.isArray(_data["dataServices"])) {
+                this.dataServices = [] as any;
+                for (let item of _data["dataServices"])
+                    this.dataServices!.push(IdModel.fromJS(item));
+            }
             if (Array.isArray(_data["datasets"])) {
                 this.datasets = [] as any;
                 for (let item of _data["datasets"])
-                    this.datasets!.push(IdTitleModel.fromJS(item));
+                    this.datasets!.push(IdModel.fromJS(item));
             }
             this.description = _data["description"] ? MultiLanguageModel.fromJS(_data["description"]) : undefined as any;
             this.id = _data["id"];
@@ -17319,6 +17325,11 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.dataServices)) {
+            data["dataServices"] = [];
+            for (let item of this.dataServices)
+                data["dataServices"].push(item ? item.toJSON() : undefined as any);
+        }
         if (Array.isArray(this.datasets)) {
             data["datasets"] = [];
             for (let item of this.datasets)
@@ -17340,7 +17351,8 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 }
 
 export interface IDcatCatalogModel {
-    datasets?: IdTitleModel[] | undefined;
+    dataServices?: IdModel[] | undefined;
+    datasets?: IdModel[] | undefined;
     description: MultiLanguageModel | undefined;
     id?: string;
     publisher: IdentifierNameModel | undefined;
@@ -19008,46 +19020,6 @@ export class IdNameModel implements IIdNameModel {
 export interface IIdNameModel {
     id: string;
     name?: MultiLanguageModel | undefined;
-}
-
-export class IdTitleModel implements IIdTitleModel {
-    id!: string;
-    title?: MultiLanguageModel | undefined;
-
-    constructor(data?: IIdTitleModel) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.title = _data["title"] ? MultiLanguageModel.fromJS(_data["title"]) : undefined as any;
-        }
-    }
-
-    static fromJS(data: any): IdTitleModel {
-        data = typeof data === 'object' ? data : {};
-        let result = new IdTitleModel();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["title"] = this.title ? this.title.toJSON() : undefined as any;
-        return data;
-    }
-}
-
-export interface IIdTitleModel {
-    id: string;
-    title?: MultiLanguageModel | undefined;
 }
 
 export class IdentifierInputModel implements IIdentifierInputModel {

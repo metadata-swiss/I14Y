@@ -2,9 +2,9 @@
 {
     public sealed record DcatCatalogModel
     {
-        public IReadOnlyCollection<IdTitleModel> DataServices { get; init; } = [];
+        public IReadOnlyCollection<IdModel> DataServices { get; init; } = [];
 
-        public IReadOnlyCollection<IdTitleModel> Datasets { get; init; } = [];
+        public IReadOnlyCollection<IdModel> Datasets { get; init; } = [];
 
         public required MultiLanguageModel Description { get; init; }
 
