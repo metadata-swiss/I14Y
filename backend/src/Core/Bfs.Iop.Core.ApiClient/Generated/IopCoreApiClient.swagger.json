@@ -19976,6 +19976,20 @@
         ],
         "type": "object",
         "properties": {
+          "dataServices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdModel"
+            },
+            "nullable": true
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdModel"
+            },
+            "nullable": true
+          },
           "description": {
             "$ref": "#/components/schemas/MultiLanguageModel"
           },

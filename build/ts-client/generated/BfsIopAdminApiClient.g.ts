@@ -17271,6 +17271,8 @@ export interface IDcatCatalog {
 }
 
 export class DcatCatalogModel implements IDcatCatalogModel {
+    dataServices?: IdModel[] | undefined;
+    datasets?: IdModel[] | undefined;
     description!: MultiLanguageModel | undefined;
     id?: string;
     publisher!: IdentifierNameModel | undefined;
@@ -17290,6 +17292,16 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 
     init(_data?: any) {
         if (_data) {
+            if (Array.isArray(_data["dataServices"])) {
+                this.dataServices = [] as any;
+                for (let item of _data["dataServices"])
+                    this.dataServices!.push(IdModel.fromJS(item));
+            }
+            if (Array.isArray(_data["datasets"])) {
+                this.datasets = [] as any;
+                for (let item of _data["datasets"])
+                    this.datasets!.push(IdModel.fromJS(item));
+            }
             this.description = _data["description"] ? MultiLanguageModel.fromJS(_data["description"]) : undefined as any;
             this.id = _data["id"];
             this.publisher = _data["publisher"] ? IdentifierNameModel.fromJS(_data["publisher"]) : undefined as any;
@@ -17313,6 +17325,16 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.dataServices)) {
+            data["dataServices"] = [];
+            for (let item of this.dataServices)
+                data["dataServices"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.datasets)) {
+            data["datasets"] = [];
+            for (let item of this.datasets)
+                data["datasets"].push(item ? item.toJSON() : undefined as any);
+        }
         data["description"] = this.description ? this.description.toJSON() : undefined as any;
         data["id"] = this.id;
         data["publisher"] = this.publisher ? this.publisher.toJSON() : undefined as any;
@@ -17329,6 +17351,8 @@ export class DcatCatalogModel implements IDcatCatalogModel {
 }
 
 export interface IDcatCatalogModel {
+    dataServices?: IdModel[] | undefined;
+    datasets?: IdModel[] | undefined;
     description: MultiLanguageModel | undefined;
     id?: string;
     publisher: IdentifierNameModel | undefined;
