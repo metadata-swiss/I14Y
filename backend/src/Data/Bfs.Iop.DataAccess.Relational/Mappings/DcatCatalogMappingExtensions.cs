@@ -47,6 +47,14 @@ internal static class DcatCatalogMappingExtensions
 
         entity ??= new();
 
+        entity.DataServices = [.. model.DataServices.Select(ds => new DcatCatalogDataService
+        {
+            DataServiceId = ds.Id
+        })];
+        entity.Datasets = [.. model.Datasets.Select(d => new DcatCatalogDataset
+        {
+            DatasetId = d.Id
+        })];
         entity.Description = model.Description.MapToMultiLanguage();
         entity.ExternalPublisherIdentifier = publisherId is null ? model.Publisher.Identifier : null;
         entity.ExternalPublisherName = publisherId is null ? model.Publisher.Name?.MapToMultiLanguage() : null;
