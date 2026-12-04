@@ -5,10 +5,12 @@ using Bfs.Iop.Common.Serialization.Json;
 using Bfs.Iop.Core.Abstractions.Models;
 using Bfs.Iop.Core.ApiClient;
 using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.Partner.Business.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Bfs.Iop.Partner.Api.Controllers;
 
@@ -211,9 +213,40 @@ public class CatalogsController : ControllerBase
             data = IopJsonSerializer.Deserialize<IEnumerable<DcatCatalogRecordInputModel>>(text);
         }
 
-        EnsureNoRecordThemes(data);
+        if (data.Any(x => x.Themes is not null))
+        {
+            throw new MethodNotAllowedException("Catalog record themes are no longer supported: set the themes on the dataset or data service instead.");
+        }
 
-        _ = await _apiClient.PostDcatCatalogsRecordsByIdAndBodyAsync(catalogId, data, cancellationToken);
+        EnsureDcatCatalogRecordInputModelsHaveNoThemes(data);
+
+        var response = await _apiClient.GetDcatCatalogsByIdAsync(catalogId, cancellationToken);
+
+        var datasets = response.Result.Datasets.ToList();
+        var dataServices = response.Result.DataServices.ToList();
+
+        foreach (var item in data)
+        {
+            switch (item.PrimaryTopic.ResourceType)
+            {
+                case DcatCatalogType.Dataset:
+                    datasets.Add(new IdModel() { Id = item.PrimaryTopic.ResourceId });
+                    break;
+                case DcatCatalogType.DataService:
+                    dataServices.Add(new IdModel() { Id = item.PrimaryTopic.ResourceId });
+                    break;
+                default:
+                    throw new NotSupportedException($"The resource type '{item.PrimaryTopic.ResourceType}' is not supported.");
+            }
+        }
+
+        var resourcesModel = new DcatCatalogDataServicesDatasetsInputModel()
+        {
+            DataServices = [.. dataServices],
+            Datasets = [.. datasets]
+        };
+
+        await _apiClient.PutDcatCatalogsResourcesByIdAndBodyAsync(catalogId, resourcesModel, cancellationToken);
 
         return Created();
     }
@@ -235,22 +268,49 @@ public class CatalogsController : ControllerBase
     [NotFound]
     [InternalServerError]
     [NoContent]
-    public async Task<IActionResult> PutDcatCatalogRecord(Guid catalogId, Guid recordId, DataWrapper<DcatCatalogRecordInputModel> updateModel, CancellationToken cancellationToken)
+    public async Task<IActionResult> PutDcatCatalogRecord(
+        Guid catalogId,
+        Guid recordId,
+        DataWrapper<DcatCatalogRecordInputModel> updateModel,
+        CancellationToken cancellationToken)
     {
-        EnsureNoRecordThemes([updateModel.Data]);
+        EnsureDcatCatalogRecordInputModelsHaveNoThemes([updateModel.Data]);
 
-        _ = await _apiClient.PutDcatCatalogsRecordsByIdAndRecordIdAndBodyAsync(catalogId, recordId, updateModel.Data, cancellationToken);
+        // This endpoint will replace a resource for another in the dcatCatalog
+
+        var response = await _apiClient.GetDcatCatalogsByIdAsync(catalogId, cancellationToken);
+
+        if (!response.Result.DataServices.Any(x => x.Id == recordId) &&
+            !response.Result.Datasets.Any(x => x.Id == recordId))
+        {
+            throw new NotFoundException($"The resource with id '{recordId}' was not found in the catalog with id '{catalogId}'.");
+        }
+
+        var datasets = response.Result.Datasets.Where(x => x.Id != recordId).ToList();
+        var dataServices = response.Result.DataServices.Where(x => x.Id != recordId).ToList();
+
+        if (updateModel.Data.PrimaryTopic.ResourceType is DcatCatalogType.DataService)
+        {
+            dataServices.Add(new() { Id = updateModel.Data.PrimaryTopic.ResourceId });
+        }
+        else if (updateModel.Data.PrimaryTopic.ResourceType is DcatCatalogType.Dataset)
+        {
+            datasets.Add(new() { Id = updateModel.Data.PrimaryTopic.ResourceId });
+        }
+        else
+        {
+            throw new NotSupportedException($"The resource type '{updateModel.Data.PrimaryTopic.ResourceType}' is not supported.");
+        }
+
+        var resourcesModel = new DcatCatalogDataServicesDatasetsInputModel()
+        {
+            DataServices = [.. dataServices],
+            Datasets = [.. datasets]
+        };
+
+        await _apiClient.PutDcatCatalogsResourcesByIdAndBodyAsync(catalogId, resourcesModel, cancellationToken);
 
         return NoContent();
-    }
-
-    // Record themes moved to the resource: an old client's would otherwise be accepted and dropped.
-    private static void EnsureNoRecordThemes(IEnumerable<DcatCatalogRecordInputModel> records)
-    {
-        if (records.Any(x => x.Themes is not null))
-        {
-            throw new ArgumentException("Catalog record themes are no longer supported: set the themes on the dataset or data service instead.");
-        }
     }
 
     /// <summary>
@@ -274,8 +334,30 @@ public class CatalogsController : ControllerBase
         Guid recordId,
         CancellationToken cancellationToken)
     {
-        _ = await _apiClient.DeleteDcatCatalogsRecordsByIdAndRecordIdAsync(catalogId, recordId, cancellationToken);
+        var response = await _apiClient.GetDcatCatalogsByIdAsync(catalogId, cancellationToken);
+
+        if (!response.Result.DataServices.Any(x => x.Id == recordId) &&
+            !response.Result.Datasets.Any(x => x.Id == recordId))
+        {
+            throw new NotFoundException($"The resource with id '{recordId}' was not found in the catalog with id '{catalogId}'.");
+        }
+
+        var inputModel = new DcatCatalogDataServicesDatasetsInputModel()
+        {
+            DataServices = [.. response.Result.DataServices.Where(x => x.Id != recordId)],
+            Datasets = [.. response.Result.Datasets.Where(x => x.Id != recordId)]
+        };
+
+        _ = await _apiClient.PutDcatCatalogsResourcesByIdAndBodyAsync(catalogId, inputModel, cancellationToken);
 
         return NoContent();
+    }
+
+    private static void EnsureDcatCatalogRecordInputModelsHaveNoThemes(IEnumerable<DcatCatalogRecordInputModel> models)
+    {
+        if (models.Any(x => x.Themes is not null))
+        {
+            throw new MethodNotAllowedException("Catalog record themes are no longer supported: set the themes on the dataset or data service instead.");
+        }
     }
 }

@@ -20,15 +20,11 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
     private readonly IVocabulariesService _vocabulariesService;
     private readonly IPublishableEntityAuthorizationService _publishableEntityAuthorizationService;
     private readonly IValidator<DcatCatalogInputModel> _dcatCatalogInputModelValidator;
-    private readonly IValidator<DcatCatalogRecordInputModel> _dcatCatalogRecordInputModelValidator;
-    private readonly IValidator<IEnumerable<DcatCatalogRecordInputModel>> _dcatCatalogRecordInputModelsValidator;
 
     public DcatCatalogsService(
         IopDbContext dbContext,
         IAgentsService agentsService,
         IValidator<DcatCatalogInputModel> dcatCatalogInputModelValidator,
-        IValidator<DcatCatalogRecordInputModel> dcatCatalogRecordInputModelValidator,
-        IValidator<IEnumerable<DcatCatalogRecordInputModel>> dcatCatalogRecordInputModelsValidator,
         IVocabulariesService vocabulariesService,
         IPublishableEntityAuthorizationService publishableEntityAuthorizationService,
         IEntityAuthorizationService entityAuthorizationService,
@@ -39,12 +35,6 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
 
         _dcatCatalogInputModelValidator = dcatCatalogInputModelValidator 
             ?? throw new ArgumentNullException(nameof(dcatCatalogInputModelValidator));
-
-        _dcatCatalogRecordInputModelValidator = dcatCatalogRecordInputModelValidator
-            ?? throw new ArgumentNullException(nameof(dcatCatalogRecordInputModelValidator));
-
-        _dcatCatalogRecordInputModelsValidator = dcatCatalogRecordInputModelsValidator
-            ?? throw new ArgumentNullException(nameof(dcatCatalogRecordInputModelsValidator));
 
         _vocabulariesService = vocabulariesService 
             ?? throw new ArgumentNullException(nameof(vocabulariesService));
@@ -195,48 +185,7 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<PagedResult<DcatCatalogRecordModel>> GetDcatCatalogRecords(
-        Guid id,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page, nameof(page));
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize, nameof(pageSize));
-
-        var query = _dbContext.CreateGetDcatCatalogRecordsQuery(asNoTracking: true, EntityIncludeLevel.All, x => x.DcatCatalogId == id);
-
-        var totalCount = await query.CountAsync(cancellationToken);
-        var results = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
-        return new()
-        {
-            Page = page,
-            PageSize = pageSize is int.MaxValue ? totalCount : pageSize,
-            Results = results.Select(x => x.MapToDcatCatalogRecordModel(_vocabulariesService)).ToList().AsReadOnly(),
-            TotalCount = totalCount,
-        };
-    }
-
-    public async Task<DcatCatalogRecordModel> GetDcatCatalogRecord(
-        Guid id, 
-        Guid dcatCatalogRecordId, 
-        CancellationToken cancellationToken = default)
-    {
-        var entity = await GetEnsuredDcatCatalogRecord(
-            id, 
-            dcatCatalogRecordId, 
-            asNoTracking: true,
-            entityIncludeLevel: EntityIncludeLevel.All,
-            cancellationToken: cancellationToken);
-
-        return entity.MapToDcatCatalogRecordModel(_vocabulariesService);
-    }
-
-    public async Task<PagedResult<DcatCatalogRecordModel>> GetDcatCatalogRecordsFromResource(
+    public async Task<PagedResult<DcatCatalogModel>> GetDcatCatalogsFromResource(
         Guid resourceId, 
         int page, 
         int pageSize, 
@@ -245,10 +194,10 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page, nameof(page));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize, nameof(pageSize));
 
-        var query = _dbContext.CreateGetDcatCatalogRecordsQuery(
-            asNoTracking: true,
+        var query = _dbContext.CreateGetDcatCatalogsQuery(
+            asNoTracking: true, 
             EntityIncludeLevel.All,
-            x => x.PrimaryTopic.ResourceId == resourceId);
+            x => x.DataServices.Any(ds => ds.DataServiceId == resourceId) || x.Datasets.Any(ds => ds.DatasetId == resourceId));
 
         var totalCount = await query.CountAsync(cancellationToken);
         var results = await query
@@ -260,59 +209,9 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
         {
             Page = page,
             PageSize = pageSize is int.MaxValue ? totalCount : pageSize,
-            Results = results.Select(x => x.MapToDcatCatalogRecordModel(_vocabulariesService)).ToList().AsReadOnly(),
+            Results = results.Select(x => x.MapToDcatCatalogModel(_vocabulariesService)).ToList().AsReadOnly(),
             TotalCount = totalCount,
         };
-    }
-
-    public async Task<IEnumerable<Guid>> AddDcatCatalogRecords(Guid id, IEnumerable<DcatCatalogRecordInputModel> inputModels, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(inputModels, nameof(inputModels));
-
-        var dcatCatalog = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
-
-        EnsureUserCanUpdateEntity(dcatCatalog);
-
-        EnsureInputModelsAreValid(inputModels, dcatCatalog);
-        
-        var entities = inputModels.Select(x => x.MapToDcatCatalogRecord(id)).ToList();
-
-        await _dbContext.DcatCatalogRecords.AddRangeAsync(entities, cancellationToken);
-        _dbContext.SetMainEntityStateToModified(dcatCatalog);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        return entities.Select(x => x.Id);
-    }
-
-    public async Task UpdateDcatCatalogRecord(Guid id, Guid dcatCatalogRecordId, DcatCatalogRecordInputModel updateModel, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(updateModel, nameof(updateModel));
-        
-        var dcatCatalog = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
-
-        EnsureUserCanUpdateEntity(dcatCatalog);
-
-        EnsureInputModelIsValid(updateModel, dcatCatalog, dcatCatalogRecordId);
-
-        var entity = await GetEnsuredDcatCatalogRecord(id, dcatCatalogRecordId, asNoTracking: false, cancellationToken: cancellationToken);
-
-        updateModel.MapToDcatCatalogRecord(id, entity);
-
-        _dbContext.SetMainEntityStateToModified(dcatCatalog);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task DeleteDcatCatalogRecord(Guid id, Guid dcatCatalogRecordId, CancellationToken cancellationToken = default)
-    {
-        var dcatCatalog = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
-
-        EnsureUserCanUpdateEntity(dcatCatalog);
-
-        var entity = await GetEnsuredDcatCatalogRecord(id, dcatCatalogRecordId, asNoTracking: false, cancellationToken: cancellationToken);
-
-        _dbContext.DcatCatalogRecords.Remove(entity);
-        _dbContext.SetMainEntityStateToModified(dcatCatalog);
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     protected override async Task<DcatCatalog> GetEnsuredEntity(
@@ -339,25 +238,6 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
         return entity;
     }
 
-    private async Task<DcatCatalogRecord> GetEnsuredDcatCatalogRecord(
-        Guid dcatCatalogId,
-        Guid dcatCatalogRecordId,
-        bool asNoTracking = false,
-        EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal,
-        CancellationToken cancellationToken = default)
-    {
-        // Ensure user can get entity
-        _ = await GetEnsuredEntity(dcatCatalogId, asNoTracking: true, cancellationToken: cancellationToken);
-
-        var query = _dbContext.CreateGetDcatCatalogRecordsQuery(asNoTracking, entityIncludeLevel, x => x.DcatCatalogId == dcatCatalogId);
-
-        var entity = await query
-            .SingleOrDefaultAsync(c => c.Id == dcatCatalogRecordId, cancellationToken)
-            ?? throw new NotFoundException($"No resource has been found.");
-
-        return entity;
-    }
-
     private void EnsureInputModelIsValid(DcatCatalogInputModel inputModel)
     {
         var context = new ValidationContext<DcatCatalogInputModel>(inputModel);
@@ -376,33 +256,6 @@ internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, I
                 result.Errors.Add(new(propertyName, $"The string '{item}' is not a vocabulary identifier."));
             }
         }
-
-        if (!result.IsValid)
-        {
-            throw new ValidationException(result.Errors);
-        }
-    }
-
-    private void EnsureInputModelsAreValid(IEnumerable<DcatCatalogRecordInputModel> inputModels, DcatCatalog dcatCatalog)
-    {
-        var context = new ValidationContext<IEnumerable<DcatCatalogRecordInputModel>>(inputModels);
-        context.RootContextData[ValidationContextDataKeys.DcatCatalogEntityKey] = dcatCatalog;
-
-        var result = _dcatCatalogRecordInputModelsValidator.Validate(context);
-
-        if (!result.IsValid)
-        {
-            throw new ValidationException(result.Errors);
-        }
-    }
-
-    private void EnsureInputModelIsValid(DcatCatalogRecordInputModel inputModel, DcatCatalog dcatCatalog, Guid? dcatCatalogRecordId = null)
-    {
-        var context = new ValidationContext<DcatCatalogRecordInputModel>(inputModel);
-        context.RootContextData[ValidationContextDataKeys.DcatCatalogEntityKey] = dcatCatalog;
-        context.RootContextData[ValidationContextDataKeys.IdKey] = dcatCatalogRecordId;
-
-        var result = _dcatCatalogRecordInputModelValidator.Validate(context);
 
         if (!result.IsValid)
         {

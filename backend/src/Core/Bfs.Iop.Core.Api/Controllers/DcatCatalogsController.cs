@@ -1,5 +1,6 @@
 ﻿using Bfs.Iop.Common.Api.Attributes;
 using Bfs.Iop.Common.Api.Extensions;
+using Bfs.Iop.Common.Serialization.Json;
 using Bfs.Iop.Core.Abstractions.Commands.DcatCatalogs;
 using Bfs.Iop.Core.Abstractions.Models;
 using Bfs.Iop.Core.Api.Helpers;
@@ -164,6 +165,45 @@ public sealed class DcatCatalogsController : ControllerBase
     }
 
     /// <summary>
+    /// Updates an existing DCAT catalog's datasets and data services.
+    /// Temporary endpoint to be used by Admin and Partner.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="resourcesModel"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [HttpPut]
+    [Route("{id:guid}/resources")]
+    [Authorize]
+    [Unauthorized]
+    [Forbidden]
+    [BadRequest]
+    [NotFound]
+    [InternalServerError]
+    [NoContent]
+    public async Task<IActionResult> PutDcatCatalogDatasetsDataServices(
+        Guid id, 
+        DcatCatalogDataServicesDatasetsInputModel resourcesModel, 
+        CancellationToken cancellationToken)
+    {
+        var dcatCatalog = await GetDcatCatalog(id, cancellationToken);
+
+        using var stream = IopJsonSerializer.Serialize(dcatCatalog);
+
+        var inputModel = IopJsonSerializer.DeserializeStreamData<DcatCatalogInputModel>(stream, true);
+
+        inputModel = inputModel with
+        {
+            DataServices = resourcesModel.DataServices,
+            Datasets = resourcesModel.Datasets
+        };
+
+        await PutDcatCatalog(id, inputModel, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
     /// Deletes an existing DCAT catalog with the specified id.
     /// </summary>
     /// <param name="id"></param>
@@ -203,6 +243,7 @@ public sealed class DcatCatalogsController : ControllerBase
     [NotFound]
     [InternalServerError]
     [Ok(typeof(IEnumerable<DcatCatalogRecordModel>))]
+    [Obsolete("This endpoint is deprecated. Use the DcatCatalogs endpoint instead.")]
     public async Task<IEnumerable<DcatCatalogRecordModel>> GetDcatCatalogRecords(
         Guid id, 
         int? page,
@@ -260,86 +301,11 @@ public sealed class DcatCatalogsController : ControllerBase
     [NotFound]
     [InternalServerError]
     [Ok(typeof(DcatCatalogRecordModel))]
+    [Obsolete("This endpoint is deprecated. Use the DcatCatalogs endpoint instead.")]
     public Task<DcatCatalogRecordModel> GetDcatCatalogRecord(Guid id, Guid recordId, CancellationToken cancellationToken)
     {
         var command = new GetDcatCatalogRecordCommand(id, recordId);
         return _mediator.Send(command, cancellationToken);
-    }
-
-    /// <summary>
-    /// Creates new Dcat catalog records.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <param name="inputModels"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    [HttpPost]
-    [Route("{id:guid}/records")]
-    [Authorize]
-    [Unauthorized]
-    [Forbidden]
-    [BadRequest]
-    [NotFound]
-    [InternalServerError]
-    [Created]
-    public async Task<ActionResult<IEnumerable<Guid>>> PostDcatCatalogRecords(Guid id, IEnumerable<DcatCatalogRecordInputModel> inputModels, CancellationToken cancellationToken)
-    {
-        var command = new CreateDcatCatalogRecordsCommand(id, inputModels);
-        var guids = await _mediator.Send(command, cancellationToken);
-
-        return Created(string.Empty, guids);
-    }
-
-    /// <summary>
-    /// Updates an existing DCAT catalog record.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <param name="recordId"></param>
-    /// <param name="updateModel"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    [HttpPut]
-    [Route("{id:guid}/records/{recordId:guid}")]
-    [Authorize]
-    [Unauthorized]
-    [Forbidden]
-    [BadRequest]
-    [NotFound]
-    [InternalServerError]
-    [NoContent]
-    public async Task<IActionResult> PutDcatCatalogRecord(Guid id, Guid recordId, DcatCatalogRecordInputModel updateModel, CancellationToken cancellationToken)
-    {
-        var command = new UpdateDcatCatalogRecordCommand(id, recordId, updateModel);
-        await _mediator.Send(command, cancellationToken);
-
-        return NoContent();
-    }
-
-    /// <summary>
-    /// Deletes an existing DCAT catalog record with the specified ids.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <param name="recordId"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    [HttpDelete]
-    [Route("{id:guid}/records/{recordId:guid}")]
-    [Authorize]
-    [Unauthorized]
-    [Forbidden]
-    [BadRequest]
-    [NotFound]
-    [InternalServerError]
-    [NoContent]
-    public async Task<IActionResult> DeleteDcatCatalogRecord(
-        Guid id,
-        Guid recordId,
-        CancellationToken cancellationToken)
-    {
-        var command = new DeleteDcatCatalogRecordCommand(id, recordId);
-        await _mediator.Send(command, cancellationToken);
-
-        return NoContent();
     }
 
     /// <summary>
