@@ -272,6 +272,7 @@ public sealed class DcatCatalogsController : ControllerBase
     [NotFound]
     [InternalServerError]
     [Ok(typeof(IEnumerable<DcatCatalogRecordModel>))]
+    [Obsolete("This endpoint is deprecated. A new endpoints needs to be implemented.")]
     public async Task<IEnumerable<DcatCatalogRecordModel>> GetDcatCatalogRecordsFromResource(
         Guid resourceId,
         int? page,
