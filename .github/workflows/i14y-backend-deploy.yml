@@ -265,17 +265,27 @@ jobs:
             echo "::error::Invalid IndexSearch namespace."
             exit 1
           fi
-          result=$(az aks command invoke \
-            --subscription "$AKS_SUBSCRIPTION_ID" \
-            --resource-group "$AKS_RG" \
-            --name "$AKS_CLUSTER" \
-            --command "kubectl -n $NAMESPACE get deployment/indexsearch" \
-            --output json)
-          echo "$result" | jq -r '.logs // empty'
-          if ! echo "$result" | jq -e '.exitCode == 0' >/dev/null; then
-            echo "::error::Cannot find or access deployment/indexsearch."
-            exit 1
-          fi
+          tools_dir="$RUNNER_TEMP/aks-prd-bin"
+          mkdir -p "$tools_dir"
+          version=$(az aks show --subscription "$AKS_SUBSCRIPTION_ID" \
+            --resource-group "$AKS_RG" --name "$AKS_CLUSTER" \
+            --query 'currentKubernetesVersion || kubernetesVersion' -o tsv)
+          az aks install-cli --client-version "v$version" \
+            --install-location "$tools_dir/kubectl" \
+            --kubelogin-install-location "$tools_dir/kubelogin"
+          export PATH="$tools_dir:$PATH"
+
+          export KUBECONFIG="$RUNNER_TEMP/indexsearch-prd.kubeconfig"
+          az aks get-credentials --subscription "$AKS_SUBSCRIPTION_ID" \
+            --resource-group "$AKS_RG" --name "$AKS_CLUSTER" \
+            --file "$KUBECONFIG" --overwrite-existing --format exec
+          kubelogin convert-kubeconfig -l azurecli
+
+          kubectl --request-timeout=30s -n "$NAMESPACE" get deployment/indexsearch
+          kubectl --request-timeout=30s -n "$NAMESPACE" auth can-i patch deployments.apps/indexsearch
+          kubectl --request-timeout=30s -n "$NAMESPACE" auth can-i update deployments.apps/indexsearch --subresource=scale
+          printf '%s\n' "$tools_dir" >> "$GITHUB_PATH"
+          printf 'KUBECONFIG=%s\n' "$KUBECONFIG" >> "$GITHUB_ENV"
 
       - name: Deploy AuditTrail to PRD
         env:
@@ -371,7 +381,6 @@ jobs:
       - name: Deploy IndexSearch to PRD
         env:
           ACR_LOGIN: ${{ secrets.AZURE_ACR_LOGIN_SERVER }}
-          AKS_SUBSCRIPTION_ID: ${{ secrets.AZURE_AKS_SUBSCRIPTION_ID }}
           AKS_RG: ${{ vars.AZURE_AKS_RESOURCE_GROUP }}
           AKS_CLUSTER: ${{ vars.AZURE_AKS_CLUSTER_NAME }}
           TAG: ${{ inputs.image_tag }}
@@ -379,36 +388,21 @@ jobs:
           IMAGE_NAME: iop-indexsearch-api
         run: |
           set -euo pipefail
-          IMAGE="${ACR_LOGIN}/${IMAGE_NAME}:${TAG}"
+          IMAGE="$ACR_LOGIN/$IMAGE_NAME:$TAG"
 
           echo "Rolling deployment/indexsearch in $AKS_CLUSTER ($AKS_RG) to $IMAGE"
 
-          assert_kubectl_succeeded() {
-            local output="$1" step="$2"
-            echo "$output" | jq -r '.logs // empty'
-            if ! echo "$output" | jq -e '.exitCode == 0' >/dev/null; then
-              echo "::error::$step failed or returned no exit code."
-              exit 1
-            fi
-          }
+          replicas=$(kubectl -n "$NAMESPACE" get deployment/indexsearch -o jsonpath='{.spec.replicas}')
+          case "$replicas" in
+            0|1) ;;
+            *) echo "::error::Expected zero or one IndexSearch replica before deployment."; exit 1 ;;
+          esac
 
-          # --subscription instead of "az account set" so the following steps stay on the PRD subscription
-          # The first release starts a staged Deployment. Later releases already have one replica.
-          patch=$(az aks command invoke --output json --subscription "$AKS_SUBSCRIPTION_ID" -g "$AKS_RG" -n "$AKS_CLUSTER" --command "
-            set -e
-            replicas=\$(kubectl -n '$NAMESPACE' get deployment/indexsearch -o jsonpath='{.spec.replicas}')
-            case \"\$replicas\" in
-              0|1) ;;
-              *) echo 'Expected zero or one IndexSearch replica before deployment.' >&2; exit 1 ;;
-            esac
-            kubectl -n '$NAMESPACE' set image deployment/indexsearch 'indexsearch=$IMAGE'
-            if [ \"\$replicas\" = 0 ]; then
-              kubectl -n '$NAMESPACE' scale deployment/indexsearch --current-replicas=0 --replicas=1
-            fi")
-          assert_kubectl_succeeded "$patch" "set image and activate if staged"
-          rollout=$(az aks command invoke --output json --subscription "$AKS_SUBSCRIPTION_ID" -g "$AKS_RG" -n "$AKS_CLUSTER" --command \
-            "kubectl -n $NAMESPACE rollout status deployment/indexsearch --timeout=300s")
-          assert_kubectl_succeeded "$rollout" "rollout status"
+          kubectl -n "$NAMESPACE" set image deployment/indexsearch "indexsearch=$IMAGE"
+          if [[ "$replicas" == 0 ]]; then
+            kubectl -n "$NAMESPACE" scale deployment/indexsearch --current-replicas=0 --replicas=1
+          fi
+          kubectl -n "$NAMESPACE" rollout status deployment/indexsearch --timeout=300s
 
       - name: Deploy IOP Admin to PRD
         env:
