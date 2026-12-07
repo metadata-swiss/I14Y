@@ -270,7 +270,7 @@ jobs:
           version=$(az aks show --subscription "$AKS_SUBSCRIPTION_ID" \
             --resource-group "$AKS_RG" --name "$AKS_CLUSTER" \
             --query 'currentKubernetesVersion || kubernetesVersion' -o tsv)
-          az aks install-cli --client-version "v$version" \
+          az aks install-cli --client-version "$version" \
             --install-location "$tools_dir/kubectl" \
             --kubelogin-install-location "$tools_dir/kubelogin"
           export PATH="$tools_dir:$PATH"
