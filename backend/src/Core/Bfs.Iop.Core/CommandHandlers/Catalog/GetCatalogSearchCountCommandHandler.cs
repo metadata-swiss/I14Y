@@ -66,7 +66,7 @@ internal sealed class GetCatalogSearchCountCommandHandler
             DcatCatalogs = dcatCatalogs,
             ConceptValueTypes = Enums<ConceptType>(facets.ConceptTypes),
             Formats = Vocabulary<FileTypesVocabulary>(facets.Formats),
-            Keywords = Ordered(Counts(facets.Keywords).Select(x => Item(x.Key, x.Value))),
+            Keywords = Keywords(facets.Keywords),
             Licenses = Vocabulary<LicenseTypesVocabulary>(facets.Licenses),
             LifeEvents = Vocabulary<BkLifeEventsVocabulary>(facets.LifeEvents),
             PublicationLevels = Enums<PublicationLevel>(facets.PublicationLevels),
@@ -95,6 +95,18 @@ internal sealed class GetCatalogSearchCountCommandHandler
                 },
                 Count = group.Sum(x => x.Value.Count),
                 SearchKey = group.Key,
+            }));
+
+    // The index keys each keyword with its language, "de:verkehr"; a key without one is dropped.
+    private static IEnumerable<SearchCountResultItem<KeywordFacetModel>> Keywords(
+        IReadOnlyDictionary<string, int>? countByKey) =>
+        Ordered(Counts(countByKey)
+            .Select(x => (Key: x.Key, Separator: x.Key.IndexOf(':'), Count: x.Value))
+            .Where(x => x.Separator > 0)
+            .Select(x => new SearchCountResultItem<KeywordFacetModel>
+            {
+                Value = new KeywordFacetModel { Language = x.Key[..x.Separator], Text = x.Key[(x.Separator + 1)..] },
+                Count = x.Count,
             }));
 
     private async Task<IEnumerable<SearchCountResultItem<AgentModel>>> Agents(
