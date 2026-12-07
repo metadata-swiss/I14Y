@@ -4,7 +4,6 @@ using Bfs.Iop.Core.Abstractions.Models;
 using Bfs.Iop.Core.Extensions;
 using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Tools;
 using Bfs.Iop.DataAccess.Relational.Validation.Extensions;
 using Cerise;
 using Microsoft.Extensions.Logging;
@@ -106,15 +105,16 @@ internal sealed class ExportDcatCatalogCommandHandler : IRequestHandler<ExportDc
 
         AddDcatCatalog(dcatCatalog);
 
-        var dcatCatalogRecords = await _dcatCatalogsService.GetDcatCatalogRecords(
-            request.Id,
-            page: 1,
-            pageSize: int.MaxValue,
-            cancellationToken);
-
-        foreach (var item in dcatCatalogRecords.Results)
+        // Add Datasets
+        foreach (var dataset in dcatCatalog.Datasets)
         {
-            await AddDcatCatalogRecord(item, cancellationToken);
+            await AddDataset(dataset.Id, cancellationToken);
+        }
+
+        // Add Dataservices
+        foreach (var dataService in dcatCatalog.DataServices)
+        {
+            await AddDataService(dataService.Id, cancellationToken);
         }
 
         return await WriteOutput(request.Format, cancellationToken);
@@ -139,33 +139,6 @@ internal sealed class ExportDcatCatalogCommandHandler : IRequestHandler<ExportDc
         _graph.Assert(_catalog, "dct:title", dcatCatalog.Title);
 
         _graph.Assert(_catalog, "dct:description", dcatCatalog.Description);
-    }
-
-    private async Task AddDcatCatalogRecord(DcatCatalogRecordModel record, CancellationToken cancellationToken)
-    {
-        if (record.PrimaryTopic is null)
-        {
-            return;
-        }
-
-        var id = record.PrimaryTopic.ResourceId;
-
-        switch (record.PrimaryTopic.ResourceType)
-        {
-            case DcatCatalogType.Dataset:
-                {
-                    await AddDataset(id, cancellationToken);
-                    break;
-                }
-
-            case DcatCatalogType.DataService:
-                {
-                    await AddDataService(id, cancellationToken);
-                    break;
-                }
-
-            default: throw new NotSupportedException($"The resource type '{record.PrimaryTopic.ResourceType}' is not supported.");
-        }
     }
 
     private void AssertThemes(IUriNode subject, IEnumerable<VocabularyEntryModel> themes)

@@ -67,19 +67,9 @@ internal static class ModelsHelper
         ResourceType = DcatCatalogType.DataService
     };
 
-    public static DcatCatalogResourceModel DcatCatalogResourceModelDataset => new()
-    {
-        ResourceType = DcatCatalogType.Dataset
-    };
-
     public static DcatCatalogRecordModel DcatCatalogRecordModelDataservice => new()
     {
         PrimaryTopic = DcatCatalogResourceModelDataservice
-    };
-
-    public static DcatCatalogRecordModel DcatCatalogRecordModelDataset => new()
-    {
-        PrimaryTopic = DcatCatalogResourceModelDataset
     };
 
     public static DataServiceModel DataServiceModel => new()

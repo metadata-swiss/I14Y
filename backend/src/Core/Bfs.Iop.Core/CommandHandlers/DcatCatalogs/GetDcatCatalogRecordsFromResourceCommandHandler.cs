@@ -12,12 +12,34 @@ internal sealed class GetDcatCatalogRecordsFromResourceCommandHandler : IRequest
     public GetDcatCatalogRecordsFromResourceCommandHandler(IDcatCatalogsService dcatCatalogsService) => 
         _dcatCatalogsService = dcatCatalogsService ?? throw new ArgumentNullException(nameof(dcatCatalogsService));
 
-    public Task<PagedResult<DcatCatalogRecordModel>> Handle(GetDcatCatalogRecordsFromResourceCommand request, CancellationToken cancellationToken)
+    public async Task<PagedResult<DcatCatalogRecordModel>> Handle(GetDcatCatalogRecordsFromResourceCommand request, CancellationToken cancellationToken)
     {
         (var page, var pageSize) = request.Page.HasValue && request.PageSize.HasValue
             ? (request.Page.Value, request.PageSize.Value)
             : (1, int.MaxValue);
 
-        return _dcatCatalogsService.GetDcatCatalogRecordsFromResource(request.ResourceId, page, pageSize, cancellationToken);
+        var catalogs = await _dcatCatalogsService.GetDcatCatalogsFromResource(request.ResourceId, page, pageSize, cancellationToken);
+
+        var results = catalogs.Results.Select(x =>
+        {
+            return new DcatCatalogRecordModel
+            {
+                Id = request.ResourceId,
+                DcatCatalogId = x.Id,
+                PrimaryTopic = new DcatCatalogResourceModel
+                {
+                    ResourceId = request.ResourceId,
+                    ResourceType = x.Datasets.Any(ds => ds.Id == request.ResourceId) ? DcatCatalogType.Dataset : DcatCatalogType.DataService
+                }
+            };
+        }).ToList();
+
+        return new PagedResult<DcatCatalogRecordModel>
+        {
+            Page = catalogs.Page,
+            PageSize = catalogs.PageSize,
+            Results = results.AsReadOnly(),
+            TotalCount = catalogs.TotalCount
+        };
     }
 }
