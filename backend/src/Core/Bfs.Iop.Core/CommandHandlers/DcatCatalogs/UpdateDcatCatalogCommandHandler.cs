@@ -27,13 +27,15 @@ internal sealed class UpdateDcatCatalogCommandHandler : AsyncRequestHandler<Upda
 
     protected override async Task Handle(UpdateDcatCatalogCommand request, CancellationToken cancellationToken)
     {
+        var previousCatalog = await _dcatCatalogsService.GetDcatCatalog(request.Id, cancellationToken);
+
         await _dcatCatalogsService.UpdateDcatCatalog(request.Id, request.UpdateModel, cancellationToken);
 
         await _auditTrailNotifierService.NotifyResourceUpdatedAsync(AuditTrailResourceType.DcatCatalog, request.Id, cancellationToken);
 
         await _searchIndexNotifier.NotifyDcatCatalogResourcesChangedAsync(
-            request.UpdateModel.Datasets.Select(x => x.Id),
-            request.UpdateModel.DataServices.Select(x => x.Id),
+            request.UpdateModel.Datasets.Select(x => x.Id).Concat(previousCatalog.Datasets.Select(x => x.Id)),
+            request.UpdateModel.DataServices.Select(x => x.Id).Concat(previousCatalog.DataServices.Select(x => x.Id)),
             cancellationToken);
     }
 }

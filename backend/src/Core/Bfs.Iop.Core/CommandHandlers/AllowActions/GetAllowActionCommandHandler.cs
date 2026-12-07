@@ -14,17 +14,21 @@ internal sealed class GetAllowActionCommandHandler : IRequestHandler<GetAllowAct
     private readonly IPublicServicesService _publicServicesService;
     private readonly IMappingTablesService _mappingTablesService;
 
+    private readonly IDcatCatalogsService _dcatCatalogsService;
+
     public GetAllowActionCommandHandler(
         IDataServicesService dataServicesService,
         IDatasetsService datasetsService,
         IIopConceptsService conceptsService,
         IPublicServicesService publicServicesService,
-        IMappingTablesService mappingTablesService)
+        IMappingTablesService mappingTablesService,
+        IDcatCatalogsService dcatCatalogsService)
     {
         _conceptsService = conceptsService ?? throw new ArgumentNullException(nameof(conceptsService));
         _dataServicesService = dataServicesService ?? throw new ArgumentNullException(nameof(dataServicesService));
         _datasetsService = datasetsService ?? throw new ArgumentNullException(nameof(datasetsService));
         _publicServicesService = publicServicesService ?? throw new ArgumentNullException(nameof(publicServicesService));
+        _dcatCatalogsService = dcatCatalogsService ?? throw new ArgumentNullException(nameof(dcatCatalogsService));
         _mappingTablesService = mappingTablesService ?? throw new ArgumentNullException(nameof(mappingTablesService));
     }
 
@@ -56,6 +60,10 @@ internal sealed class GetAllowActionCommandHandler : IRequestHandler<GetAllowAct
         try
         {
             await _datasetsService.GetDataset(resourceId, cancellationToken);
+            return true;
+        }
+        catch (Exception ex) when (ex is ForbiddenException or UnauthorizedException)
+        {
             return true;
         }
         catch (NotFoundException)
