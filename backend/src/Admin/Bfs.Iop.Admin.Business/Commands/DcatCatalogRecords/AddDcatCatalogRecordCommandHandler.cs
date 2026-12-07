@@ -4,6 +4,7 @@ using Bfs.Iop.Core.Abstractions.Models;
 using Bfs.Iop.Core.ApiClient;
 using Bfs.Iop.DataAccess.Abstractions;
 using Cerise;
+using MapsterMapper;
 using System;
 using System.Linq;
 using System.Threading;
@@ -14,10 +15,12 @@ namespace Bfs.Iop.Admin.Business.Commands.DcatCatalogRecords;
 internal class AddDcatCatalogRecordCommandHandler : IRequestHandler<AddDcatCatalogRecordCommand, DcatCatalogRecordInput>
 {
     private readonly IIopCoreApiClient _apiClient;
+    private readonly IMapper _mapper;
 
-    public AddDcatCatalogRecordCommandHandler(IIopCoreApiClient apiClient)
+    public AddDcatCatalogRecordCommandHandler(IIopCoreApiClient apiClient, IMapper mapper)
     {
         _apiClient = apiClient;
+        _mapper = mapper;
     }
 
     public async Task<DcatCatalogRecordInput> Handle(AddDcatCatalogRecordCommand request, CancellationToken cancellationToken)
@@ -47,6 +50,9 @@ internal class AddDcatCatalogRecordCommandHandler : IRequestHandler<AddDcatCatal
         };
 
         await _apiClient.PutDcatCatalogsResourcesByIdAndBodyAsync(request.Model.CatalogId, resourcesModel, cancellationToken);
+
+        request.Model.Id = request.Model.PrimaryTopic.ResourceId;
+        request.Model.CatalogTitle = _mapper.Map<MultiLanguage>(response.Result.Title);
 
         return request.Model;
     }

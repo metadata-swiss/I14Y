@@ -12,32 +12,40 @@ internal sealed class DcatCatalogInputModelValidator : AbstractValidator<DcatCat
         RuleFor(x => x.DataServices)
             .MustContainOnlyDistinctIds();
 
-        RuleForEach(x => x.DataServices)
-           .Must((catalog, idModel) =>
-           {
-               var dataservice = dbContext.DataServices
-                   .Include(d => d.Tenant)
-                   .Where(x => x.Id == idModel.Id)
-                   .FirstOrDefault();
+        RuleFor(x => x.DataServices).Custom((models, context) =>
+        {
+            var dataservicesTenants = dbContext.DataServices
+                .Include(d => d.Tenant)
+                .Where(d => models.Select(ds => ds.Id).Contains(d.Id))
+                .ToDictionary(d => d.Id, d => d.Tenant.Identifier);
 
-               return dataservice is not null && catalog.Tenant.Identifier == dataservice.Tenant.Identifier;
-           })
-           .WithMessage((_, id) => $"A data service with the id '{id.Id}' does not exist or doesn't have the same tenant as the catalog.");
+            foreach (var idModel in models)
+            {
+                if (!dataservicesTenants.TryGetValue(idModel.Id, out var tenantIdentifier) || tenantIdentifier != context.InstanceToValidate.Tenant.Identifier)
+                {
+                    context.AddFailure($"A data service with the id '{idModel.Id}' does not exist or doesn't have the same tenant as the catalog.");
+                }
+            }
+        });
 
         RuleFor(x => x.Datasets)
             .MustContainOnlyDistinctIds();
 
-        RuleForEach(x => x.Datasets)
-            .Must((catalog, idModel) =>
-            {
-                var dataset = dbContext.Datasets
-                    .Include(d => d.Tenant)
-                    .Where(x => x.Id == idModel.Id)
-                    .FirstOrDefault();
+        RuleFor(x => x.Datasets).Custom((models, context) =>
+        {
+            var datasetsTenants = dbContext.Datasets
+                .Include(d => d.Tenant)
+                .Where(d => models.Select(ds => ds.Id).Contains(d.Id))
+                .ToDictionary(d => d.Id, d => d.Tenant.Identifier);
 
-                return dataset is not null && catalog.Tenant.Identifier == dataset.Tenant.Identifier;
-            })
-            .WithMessage((_, id) => $"A dataset with the id '{id.Id}' does not exist or doesn't have the same tenant as the catalog.");
+            foreach (var idModel in models)
+            {
+                if (!datasetsTenants.TryGetValue(idModel.Id, out var tenantIdentifier) || tenantIdentifier != context.InstanceToValidate.Tenant.Identifier)
+                {
+                    context.AddFailure($"A dataset with the id '{idModel.Id}' does not exist or doesn't have the same tenant as the catalog.");
+                }
+            }
+        });
 
         RuleFor(x => x.Description)
             .MustHaveAtLeastOneLanguageNotNullEmptyOrWhiteSpace();

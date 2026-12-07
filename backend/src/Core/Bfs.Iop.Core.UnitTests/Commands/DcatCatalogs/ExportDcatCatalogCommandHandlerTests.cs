@@ -34,6 +34,28 @@ internal class ExportDcatCatalogCommandHandlerTests
     [Test]
     public async Task Given_catalogue_with_dataset_and_distribution_When_exporting_to_dcat_rdf_Then_distribution_is_typed_as_dcat_distribution()
     {
+        // Arrange
+        var distribution = ModelsHelper.DcatDatasetModel.Distributions!.First() with
+        {
+            Coverage =
+            [
+                new PeriodOfTimeModel
+                {
+                    Start = new DateTimeOffset(2026, 6, 17, 23, 0, 0, TimeSpan.FromHours(10))
+                }
+            ]
+        };
+
+        var dataset = ModelsHelper.DcatDatasetModel with
+        {
+            Distributions = [distribution]
+        };
+
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = dataset.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(ModelsHelper.DcatDatasetModel);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -43,16 +65,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //    .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //    {
-        //        Page = 1,
-        //        PageSize = 1,
-        //        Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //        TotalCount = 1
-        //    });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);
@@ -99,6 +112,11 @@ internal class ExportDcatCatalogCommandHandlerTests
     {
         // Arrange
 
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = ModelsHelper.DcatDatasetModel.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(ModelsHelper.DcatDatasetModel);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -108,16 +126,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //      .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //      {
-        //          Page = 1,
-        //          PageSize = 1,
-        //          Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //          TotalCount = 1
-        //      });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);
@@ -177,6 +186,11 @@ internal class ExportDcatCatalogCommandHandlerTests
     {
         // Arrange
 
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = ModelsHelper.DcatDatasetModel.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(ModelsHelper.DcatDatasetModel);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -186,16 +200,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //      .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //      {
-        //          Page = 1,
-        //          PageSize = 1,
-        //          Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //          TotalCount = 1
-        //      });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);
@@ -250,6 +255,12 @@ internal class ExportDcatCatalogCommandHandlerTests
     public async Task Given_catalogue_with_dataservice_When_exporting_to_dcat_rdf_Then_dataservice_URI_should_be_correct()
     {
         // Arrange
+
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            DataServices = [new() { Id = ModelsHelper.DataServiceModel.Id }]
+        };
+
         _dataServicesService.GetDataService(Arg.Any<Guid>()).Returns(ModelsHelper.DataServiceModel);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -259,16 +270,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //      .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //      {
-        //          Page = 1,
-        //          PageSize = 1,
-        //          Results = [ModelsHelper.DcatCatalogRecordModelDataservice],
-        //          TotalCount = 1
-        //      });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);
@@ -353,6 +355,11 @@ internal class ExportDcatCatalogCommandHandlerTests
             Distributions = [distribution]
         };
 
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = dataset.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(dataset);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -362,16 +369,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //      .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //      {
-        //          Page = 1,
-        //          PageSize = 1,
-        //          Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //          TotalCount = 1
-        //      });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);
@@ -424,21 +422,18 @@ internal class ExportDcatCatalogCommandHandlerTests
             Distributions = [distribution]
         };
 
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = dataset.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(dataset);
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
         _dataServicesService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //    .Returns(new PagedResult<DcatCatalogRecordModel>
-        //    {
-        //        Page = 1,
-        //        PageSize = 1,
-        //        Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //        TotalCount = 1
-        //    });
+            .Returns(catalog);
 
         var handler = CreateHandler();
 
@@ -479,6 +474,11 @@ internal class ExportDcatCatalogCommandHandlerTests
             ]
         };
 
+        var catalog = ModelsHelper.DcatCatalogModel with
+        {
+            Datasets = [new() { Id = dataset.Id }]
+        };
+
         _datasetsService.GetDataset(Arg.Any<Guid>()).Returns(dataset);
 
         _datasetsService.GetUserAllowActionInfo(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -488,16 +488,7 @@ internal class ExportDcatCatalogCommandHandlerTests
             .Returns(Task.FromResult<IEnumerable<AllowActionResult>>([ModelsHelper.AllowActionResultRead]));
 
         _catalogService.GetDcatCatalog(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(ModelsHelper.DcatCatalogModel);
-
-        //_catalogService.GetDcatCatalogRecords(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-        //    .Returns(new PagedResult<DcatCatalogRecordModel>()
-        //    {
-        //        Page = 1,
-        //        PageSize = 1,
-        //        Results = [ModelsHelper.DcatCatalogRecordModelDataset],
-        //        TotalCount = 1
-        //    });
+            .Returns(catalog);
 
         var handler = CreateHandler();
         var command = new ExportDcatCatalogCommand(Guid.NewGuid(), RdfExportFormat.RDF);

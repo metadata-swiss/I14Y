@@ -1637,6 +1637,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
+        [System.Obsolete]
         System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<DcatCatalogRecordModel>>> GetDcatCatalogsRecordsFromResourceByResourceIdAndPageAndPageSizeAsync(System.Guid resourceId, int? page, int? pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1645,6 +1646,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
+        [System.Obsolete]
         System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<DcatCatalogRecordModel>>> GetDcatCatalogsRecordsFromResourceByResourceIdAndPageAndPageSizeAsync(System.Guid resourceId, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
@@ -15653,6 +15655,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
+        [System.Obsolete]
         public virtual System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<DcatCatalogRecordModel>>> GetDcatCatalogsRecordsFromResourceByResourceIdAndPageAndPageSizeAsync(System.Guid resourceId, int? page, int? pageSize)
         {
             return GetDcatCatalogsRecordsFromResourceByResourceIdAndPageAndPageSizeAsync(resourceId, page, pageSize, System.Threading.CancellationToken.None);
@@ -15664,6 +15667,7 @@ namespace Bfs.Iop.Core.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
+        [System.Obsolete]
         public virtual async System.Threading.Tasks.Task<SwaggerResponse<System.Collections.Generic.ICollection<DcatCatalogRecordModel>>> GetDcatCatalogsRecordsFromResourceByResourceIdAndPageAndPageSizeAsync(System.Guid resourceId, int? page, int? pageSize, System.Threading.CancellationToken cancellationToken)
         {
             if (resourceId == null)

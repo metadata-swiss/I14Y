@@ -18,6 +18,9 @@ internal sealed class GetDcatCatalogRecordsCommandHandler : IRequestHandler<GetD
            ? (request.Page.Value, request.PageSize.Value)
            : (1, int.MaxValue);
 
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page, nameof(page));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize, nameof(pageSize));
+
         var dcatCatalog = await _dcatCatalogsService.GetDcatCatalog(request.DcatCatalogId, cancellationToken);
 
         var resources = dcatCatalog.DataServices
