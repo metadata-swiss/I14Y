@@ -1,6 +1,8 @@
 using Bfs.Iop.AuditTrail.Abstractions.Models;
 using Bfs.Iop.Core.Abstractions.Commands.DcatCatalogs;
+using Bfs.Iop.Core.Extensions;
 using Bfs.Iop.Core.Messaging.AuditTrail;
+using Bfs.Iop.Core.Messaging.SearchIndex;
 using Bfs.Iop.DataAccess.Contracts;
 using Cerise;
 
@@ -11,12 +13,16 @@ internal sealed class UpdateDcatCatalogCommandHandler : AsyncRequestHandler<Upda
     private readonly IDcatCatalogsService _dcatCatalogsService;
     private readonly IAuditTrailNotifierService _auditTrailNotifierService;
 
+    private readonly ISearchIndexNotifierService _searchIndexNotifier;
+
     public UpdateDcatCatalogCommandHandler(
         IDcatCatalogsService dcatCatalogsService,
-        IAuditTrailNotifierService auditTrailNotifierService)
+        IAuditTrailNotifierService auditTrailNotifierService,
+        ISearchIndexNotifierService searchIndexNotifier)
     {
         _dcatCatalogsService = dcatCatalogsService ?? throw new ArgumentNullException(nameof(dcatCatalogsService));
         _auditTrailNotifierService = auditTrailNotifierService ?? throw new ArgumentNullException(nameof(auditTrailNotifierService));
+        _searchIndexNotifier = searchIndexNotifier ?? throw new ArgumentNullException(nameof(searchIndexNotifier));
     }
 
     protected override async Task Handle(UpdateDcatCatalogCommand request, CancellationToken cancellationToken)
@@ -24,5 +30,10 @@ internal sealed class UpdateDcatCatalogCommandHandler : AsyncRequestHandler<Upda
         await _dcatCatalogsService.UpdateDcatCatalog(request.Id, request.UpdateModel, cancellationToken);
 
         await _auditTrailNotifierService.NotifyResourceUpdatedAsync(AuditTrailResourceType.DcatCatalog, request.Id, cancellationToken);
+
+        await _searchIndexNotifier.NotifyDcatCatalogResourcesChangedAsync(
+            request.UpdateModel.Datasets.Select(x => x.Id),
+            request.UpdateModel.DataServices.Select(x => x.Id),
+            cancellationToken);
     }
 }

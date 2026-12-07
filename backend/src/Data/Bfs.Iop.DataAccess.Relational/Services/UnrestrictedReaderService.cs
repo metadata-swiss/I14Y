@@ -66,18 +66,6 @@ internal sealed class UnrestrictedReaderService : IUnrestrictedReaderService
         return entity?.MapToDcatCatalogModel(_vocabulariesService);
     }
 
-    public async Task<IReadOnlyCollection<DcatCatalogRecordModel>> TryGetDcatCatalogRecordsAsync(Guid dcatCatalogId, CancellationToken cancellationToken)
-    {
-        var query = _dbContext.CreateGetDcatCatalogRecordsQuery(
-            asNoTracking: true,
-            EntityIncludeLevel.All,
-            x => x.DcatCatalogId == dcatCatalogId);
-
-        var entities = await query.ToListAsync(cancellationToken);
-
-        return entities.Select(x => x.MapToDcatCatalogRecordModel(_vocabulariesService)).ToList().AsReadOnly();
-    }
-
     public async Task<IopConceptModel?> TryGetIopConceptAsync(Guid id, CancellationToken cancellationToken)
     {
         var query = _dbContext.CreateGetIopConceptsQuery(

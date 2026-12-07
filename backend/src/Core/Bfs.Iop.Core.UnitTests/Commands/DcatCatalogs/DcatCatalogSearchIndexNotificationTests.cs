@@ -2,6 +2,7 @@ using Bfs.Iop.Core.Abstractions.Commands.DcatCatalogs;
 using Bfs.Iop.Core.CommandHandlers.DcatCatalogs;
 using Bfs.Iop.Core.Messaging.AuditTrail;
 using Bfs.Iop.Core.Messaging.SearchIndex;
+using Bfs.Iop.Core.UnitTests.Helpers;
 using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Contracts;
 using Cerise;
@@ -28,17 +29,20 @@ internal sealed class DcatCatalogSearchIndexNotificationTests
         _searchIndexProvider = Substitute.For<ISearchIndexProviderService>();
     }
 
-    private static DcatCatalogResourceModel Topic(Guid id, DcatCatalogType type = DcatCatalogType.Dataset) =>
-        new() { ResourceId = id, ResourceType = type };
-
     [Test]
     public async Task Deleting_a_catalogue_reindexes_every_resource_it_recorded_after_the_delete()
     {
         var dataset = Guid.NewGuid();
         var dataService = Guid.NewGuid();
 
-        _searchIndexProvider.GetDcatCatalogResources(CatalogId, Arg.Any<CancellationToken>())
-            .Returns([Topic(dataset), Topic(dataService, DcatCatalogType.DataService)]);
+        var dcatCatalog = ModelsHelper.DcatCatalogModel with
+        {
+             DataServices = [ new() { Id = dataService } ],
+             Datasets = [ new() { Id = dataset } ]
+        };
+
+        _dcatCatalogsService.GetDcatCatalog(CatalogId, Arg.Any<CancellationToken>())
+            .Returns(dcatCatalog);
 
         IRequestHandler<DeleteDcatCatalogCommand> handler =
             new DeleteDcatCatalogCommandHandler(_dcatCatalogsService, _auditTrail, _searchIndex, _searchIndexProvider);

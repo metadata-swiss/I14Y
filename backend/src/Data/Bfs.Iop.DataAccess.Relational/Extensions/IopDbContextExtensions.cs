@@ -184,25 +184,6 @@ internal static class IopDbContextExtensions
             .Where(filter);
     }
 
-    public static IQueryable<DcatCatalogRecord> CreateGetDcatCatalogRecordsQuery(
-        this IopDbContext iopDbContext,
-        bool asNoTracking,
-        EntityIncludeLevel entityIncludeLevel,
-        Expression<Func<DcatCatalogRecord, bool>>? filter = null)
-    {
-        filter ??= x => true;
-
-        var query = asNoTracking
-            ? iopDbContext.DcatCatalogRecords.AsNoTracking()
-            : iopDbContext.DcatCatalogRecords.AsQueryable();
-
-        query = query
-            .Include(x => x.PrimaryTopic)
-            .Include(x => x.Themes);
-
-        return query.Where(filter);
-    }
-
     public static IQueryable<IopConcept> CreateGetIopConceptsQuery(
         this IopDbContext iopDbContext,
         bool asNoTracking,

@@ -38,7 +38,6 @@ internal sealed class ResourceDataReaderService : IResourceDataReaderService
             AuditTrailResourceType.MappingTable => await TryGetMappingTableDataAsync(id, cancellationToken),
             AuditTrailResourceType.PublicService => await TryGetPublicServiceDataAsync(id, cancellationToken),
             AuditTrailResourceType.ConceptCodeListEntries => await TryGetCodeListEntriesDataAsync(id, cancellationToken),
-            AuditTrailResourceType.DcatCatalogRecords => await TryGetDcatCatalogRecordsDataAsync(id, cancellationToken),
             AuditTrailResourceType.DatasetStructure => await TryGetDatasetStructureAsync(id, cancellationToken),
             AuditTrailResourceType.MappingTableRelations => await TryGetMappingRelationsDataAsync(id, cancellationToken),
             _ => throw new NotSupportedException($"The resource type '{resourceType}' is not supported.")
@@ -71,16 +70,6 @@ internal sealed class ResourceDataReaderService : IResourceDataReaderService
         var resource = await _unrestrictedDbReaderService.TryGetDcatCatalogAsync(id, cancellationToken);
 
         return resource is not null
-            ? IopJsonSerializer.Serialize(resource)
-            : null;
-    }
-
-    private async Task<Stream?> TryGetDcatCatalogRecordsDataAsync(Guid dcatCatalogId, CancellationToken cancellationToken)
-    {
-        var catalog = await _unrestrictedDbReaderService.TryGetDcatCatalogAsync(dcatCatalogId, cancellationToken);
-        var resource = await _unrestrictedDbReaderService.TryGetDcatCatalogRecordsAsync(dcatCatalogId, cancellationToken);
-
-        return catalog is not null
             ? IopJsonSerializer.Serialize(resource)
             : null;
     }
