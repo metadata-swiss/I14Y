@@ -98,14 +98,14 @@ internal sealed class GetCatalogSearchCountCommandHandler
             }));
 
     // The index keys each keyword with its language, "de:verkehr"; a key without one is dropped.
-    private static IEnumerable<SearchCountResultItem<KeywordFacetModel>> Keywords(
+    private static IEnumerable<SearchCountResultItem<LocalizedStringModel>> Keywords(
         IReadOnlyDictionary<string, int>? countByKey) =>
         Ordered(Counts(countByKey)
             .Select(x => (Key: x.Key, Separator: x.Key.IndexOf(':'), Count: x.Value))
             .Where(x => x.Separator > 0)
-            .Select(x => new SearchCountResultItem<KeywordFacetModel>
+            .Select(x => new SearchCountResultItem<LocalizedStringModel>
             {
-                Value = new KeywordFacetModel { Language = x.Key[..x.Separator], Text = x.Key[(x.Separator + 1)..] },
+                Value = new LocalizedStringModel { Language = x.Key[..x.Separator], Text = x.Key[(x.Separator + 1)..] },
                 Count = x.Count,
             }));
 
