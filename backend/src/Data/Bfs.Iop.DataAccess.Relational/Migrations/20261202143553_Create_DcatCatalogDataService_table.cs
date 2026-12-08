@@ -56,8 +56,6 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                 unique: true);
 
             migrationBuilder.Sql(@"
-                CREATE EXTENSION IF NOT EXISTS pgcrypto;
-
                 INSERT INTO data.dcat_catalog_data_service (id, dcat_catalog_id, data_service_id, created_at)
                 SELECT gen_random_uuid(), r.dcat_catalog_id, res.resource_id, r.created_at
                 FROM data.dcat_catalog_resource res
