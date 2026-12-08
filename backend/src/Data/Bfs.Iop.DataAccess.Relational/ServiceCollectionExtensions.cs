@@ -41,7 +41,6 @@ public static class ServiceCollectionExtensions
            .AddScoped<IAgentsService, AgentsService>()
            .AddScoped<IDatasetsService, DatasetsService>()
            .AddScoped<IDataServicesService, DataServicesService>()
-           .AddScoped<IDcatCatalogRecordsService, DcatCatalogRecordsService>()
            .AddScoped<IDcatCatalogsService, DcatCatalogsService>()
            .AddScoped<IEntityAuthorizationService, EntityAuthorizationService>()
            .AddScoped<IIopConceptsService, IopConceptsService>()

@@ -927,125 +927,6 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                     b.ToTable("dcat_catalog_dataset", "data");
                 });
 
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogRecord", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<int?>("CreationType")
-                        .HasColumnType("integer")
-                        .HasColumnName("creation_type");
-
-                    b.Property<Guid>("DcatCatalogId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("dcat_catalog_id");
-
-                    b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("modified_at");
-
-                    b.HasKey("Id")
-                        .HasName("pk_dcat_catalog_record");
-
-                    b.HasIndex("DcatCatalogId")
-                        .HasDatabaseName("ix_dcat_catalog_record_dcat_catalog_id");
-
-                    b.ToTable("dcat_catalog_record", "data");
-                });
-
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogResource", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<int?>("CreationType")
-                        .HasColumnType("integer")
-                        .HasColumnName("creation_type");
-
-                    b.Property<Guid>("DcatCatalogRecordId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("dcat_catalog_record_id");
-
-                    b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("modified_at");
-
-                    b.Property<Guid>("ResourceId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("resource_id");
-
-                    b.Property<string>("ResourceType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("resource_type");
-
-                    b.HasKey("Id")
-                        .HasName("pk_dcat_catalog_resource");
-
-                    b.HasIndex("DcatCatalogRecordId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_dcat_catalog_resource_dcat_catalog_record_id");
-
-                    b.HasIndex("ResourceId", "ResourceType")
-                        .HasDatabaseName("ix_dcat_catalog_resource_resource_id_resource_type");
-
-                    b.ToTable("dcat_catalog_resource", "data");
-                });
-
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogTheme", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("code");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<int?>("CreationType")
-                        .HasColumnType("integer")
-                        .HasColumnName("creation_type");
-
-                    b.Property<Guid>("DcatCatalogRecordId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("dcat_catalog_record_id");
-
-                    b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("modified_at");
-
-                    b.Property<string>("ThemeTaxonomy")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("theme_taxonomy");
-
-                    b.HasKey("Id")
-                        .HasName("pk_dcat_catalog_theme");
-
-                    b.HasIndex("DcatCatalogRecordId")
-                        .HasDatabaseName("ix_dcat_catalog_theme_dcat_catalog_record_id");
-
-                    b.ToTable("dcat_catalog_theme", "data");
-                });
-
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.Distribution", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3507,42 +3388,6 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                     b.Navigation("DcatCatalog");
                 });
 
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogRecord", b =>
-                {
-                    b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalog", "DcatCatalog")
-                        .WithMany()
-                        .HasForeignKey("DcatCatalogId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_dcat_catalog_record_dcat_catalog_dcat_catalog_id");
-
-                    b.Navigation("DcatCatalog");
-                });
-
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogResource", b =>
-                {
-                    b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogRecord", "DcatCatalogRecord")
-                        .WithOne("PrimaryTopic")
-                        .HasForeignKey("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogResource", "DcatCatalogRecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_dcat_catalog_resource_dcat_catalog_record_dcat_catalog_reco~");
-
-                    b.Navigation("DcatCatalogRecord");
-                });
-
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogTheme", b =>
-                {
-                    b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogRecord", "DcatCatalogRecord")
-                        .WithMany("Themes")
-                        .HasForeignKey("DcatCatalogRecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_dcat_catalog_theme_dcat_catalog_record_dcat_catalog_record_~");
-
-                    b.Navigation("DcatCatalogRecord");
-                });
-
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.Distribution", b =>
                 {
                     b.HasOne("Bfs.Iop.DataAccess.Relational.Entities.Dataset", "Dataset")
@@ -4823,14 +4668,6 @@ namespace Bfs.Iop.DataAccess.Relational.Migrations
                     b.Navigation("DataServices");
 
                     b.Navigation("Datasets");
-                });
-
-            modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.DcatCatalogRecord", b =>
-                {
-                    b.Navigation("PrimaryTopic")
-                        .IsRequired();
-
-                    b.Navigation("Themes");
                 });
 
             modelBuilder.Entity("Bfs.Iop.DataAccess.Relational.Entities.Distribution", b =>

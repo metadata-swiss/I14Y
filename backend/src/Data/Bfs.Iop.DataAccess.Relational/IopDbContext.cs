@@ -46,8 +46,6 @@ internal sealed class IopDbContext : DbContext
 
     public DbSet<DcatCatalog> DcatCatalogs { get; init; }
 
-    public DbSet<DcatCatalogRecord> DcatCatalogRecords { get; init; }
-
     public DbSet<Distribution> Distributions { get; init; }
 
     public DbSet<DistributionDataServiceRelation> DistributionDataServiceRelations { get; init; }
@@ -144,12 +142,6 @@ internal sealed class IopDbContext : DbContext
         modelBuilder.ApplyConfiguration(new DcatCatalogDatasetEntityTypeConfiguration());
 
         modelBuilder.ApplyConfiguration(new DcatCatalogDataServiceEntityTypeConfiguration());
-
-        modelBuilder.ApplyConfiguration(new DcatCatalogRecordEntityTypeConfiguration());
-
-        modelBuilder.ApplyConfiguration(new DcatCatalogResourceEntityTypeConfiguration());
-
-        modelBuilder.ApplyConfiguration(new DcatCatalogThemeEntityTypeConfiguration());
 
         modelBuilder.ApplyConfiguration(new DistributionEntityTypeConfiguration());
 

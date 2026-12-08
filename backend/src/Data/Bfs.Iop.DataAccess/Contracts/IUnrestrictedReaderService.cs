@@ -16,8 +16,6 @@ public interface IUnrestrictedReaderService
 
     Task<DcatCatalogModel?> TryGetDcatCatalogAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<DcatCatalogRecordModel>> TryGetDcatCatalogRecordsAsync(Guid dcatCatalogId, CancellationToken cancellationToken);
-
     Task<IopConceptModel?> TryGetIopConceptAsync(Guid id, CancellationToken cancellationToken);
 
     Task<IReadOnlyCollection<CodeListEntryModel>> TryGetCodeListEntriesAsync(Guid conceptId, CancellationToken cancellationToken);

@@ -9,7 +9,7 @@ internal sealed class GetAllowCreateCommandHandler : IRequestHandler<GetAllowCre
 {
     private readonly IDataServicesService _dataServicesService;
     private readonly IDatasetsService _datasetsService;
-    private readonly IDcatCatalogRecordsService _dcatCatalogRecordsService;
+    private readonly IDcatCatalogsService _dcatCatalogsService;
     private readonly IIopConceptsService _conceptsService;
     private readonly IPublicServicesService _publicServicesService;
     private readonly IMappingTablesService _mappingTablesService;
@@ -17,7 +17,7 @@ internal sealed class GetAllowCreateCommandHandler : IRequestHandler<GetAllowCre
     public GetAllowCreateCommandHandler(
         IDataServicesService dataServicesService,
         IDatasetsService datasetsService,
-        IDcatCatalogRecordsService dcatCatalogRecordsService,
+        IDcatCatalogsService dcatCatalogsService,
         IIopConceptsService conceptsService,
         IPublicServicesService publicServicesService,
         IMappingTablesService mappingTablesService)
@@ -25,7 +25,7 @@ internal sealed class GetAllowCreateCommandHandler : IRequestHandler<GetAllowCre
         _conceptsService = conceptsService ?? throw new ArgumentNullException(nameof(conceptsService));
         _dataServicesService = dataServicesService ?? throw new ArgumentNullException(nameof(dataServicesService));
         _datasetsService = datasetsService ?? throw new ArgumentNullException(nameof(datasetsService));
-        _dcatCatalogRecordsService = dcatCatalogRecordsService ?? throw new ArgumentNullException(nameof(dcatCatalogRecordsService));
+        _dcatCatalogsService = dcatCatalogsService ?? throw new ArgumentNullException(nameof(dcatCatalogsService));
         _publicServicesService = publicServicesService ?? throw new ArgumentNullException(nameof(publicServicesService));
         _mappingTablesService = mappingTablesService ?? throw new ArgumentNullException(nameof(mappingTablesService));
     }
@@ -45,7 +45,7 @@ internal sealed class GetAllowCreateCommandHandler : IRequestHandler<GetAllowCre
         {
             AllowActionResourceType.Dataset => _datasetsService.GetUserAllowCreateInfo(cancellationToken),
             AllowActionResourceType.DataService => _dataServicesService.GetUserAllowCreateInfo(cancellationToken),
-            AllowActionResourceType.DcatCatalogRecord => _dcatCatalogRecordsService.GetUserAllowCreateInfo(cancellationToken),
+            AllowActionResourceType.DcatCatalogRecord => _dcatCatalogsService.GetUserAllowCreateInfo(cancellationToken),
             AllowActionResourceType.Concept => _conceptsService.GetUserAllowCreateInfo(cancellationToken),
             AllowActionResourceType.PublicService => _publicServicesService.GetUserAllowCreateInfo(cancellationToken),
             AllowActionResourceType.MappingTable => _mappingTablesService.GetUserAllowCreateInfo(cancellationToken),

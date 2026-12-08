@@ -1,5 +1,6 @@
 ﻿using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Contracts;
+using Bfs.Iop.DataAccess.Relational.Extensions;
 using Bfs.Iop.DataAccess.Relational.Mappings;
 using Bfs.Iop.DataAccess.Relational.Tools;
 using Microsoft.EntityFrameworkCore;
@@ -356,39 +357,59 @@ internal sealed class SearchIndexProviderService : ISearchIndexProviderService
         Guid? resourceId = null,
         CancellationToken cancellationToken = default)
     {
-        var records = _dbContext.DcatCatalogRecords.AsNoTracking();
+        var query = _dbContext.CreateGetDcatCatalogsQuery(
+            asNoTracking: true,
+            entityIncludeLevel: EntityIncludeLevel.Minimal);
 
         if (resourceId.HasValue)
         {
-            records = records.Where(x => x.PrimaryTopic.ResourceId == resourceId.Value);
+            query = query
+                .Where(x => x.DataServices.Any(ds => ds.DataServiceId == resourceId.Value)|| x.Datasets.Any(ds => ds.DatasetId == resourceId.Value));
         }
 
-        var rows = await records
-            .Select(x => new { x.PrimaryTopic.ResourceId, x.DcatCatalogId })
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        var catalogs = await query.ToListAsync(cancellationToken);
 
-        return rows
+        var pairs = catalogs
+            .SelectMany(c => c.DataServices.Select(ds => (ResourceId: ds.DataServiceId, CatalogId: c.Id))
+                .Concat(c.Datasets.Select(d => (ResourceId: d.DatasetId, CatalogId: c.Id))));
+
+        if (resourceId.HasValue)
+        {
+            pairs = pairs.Where(x => x.ResourceId == resourceId.Value);
+        }
+
+        return pairs
+            .Distinct()
             .GroupBy(x => x.ResourceId)
-            .ToDictionary(x => x.Key, x => (IReadOnlyList<Guid>)[.. x.Select(y => y.DcatCatalogId)]);
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyList<Guid>)[.. g.Select(x => x.CatalogId)]);
     }
 
     public async Task<IReadOnlyCollection<DcatCatalogResourceModel>> GetDcatCatalogResources(
         Guid dcatCatalogId,
         CancellationToken cancellationToken = default)
     {
-        var rows = await _dbContext.DcatCatalogRecords
-            .AsNoTracking()
-            .Where(x => x.DcatCatalogId == dcatCatalogId)
-            .Select(x => new { x.PrimaryTopic.ResourceId, x.PrimaryTopic.ResourceType })
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        var query = _dbContext.CreateGetDcatCatalogsQuery(
+            asNoTracking: true,
+            entityIncludeLevel: EntityIncludeLevel.Minimal,
+            x => x.Id == dcatCatalogId);
 
-        return [.. rows.Select(x => new DcatCatalogResourceModel
-        {
-            ResourceId = x.ResourceId,
-            ResourceType = Enum.Parse<DcatCatalogType>(x.ResourceType),
-        })];
+        var catalog = await query.SingleAsync(cancellationToken);
+
+        var resources = catalog.DataServices
+            .Select(ds => new DcatCatalogResourceModel()
+            {
+                ResourceId = ds.DataServiceId,
+                ResourceType = DcatCatalogType.DataService
+            })
+            .Concat(catalog.Datasets.Select(ds => new DcatCatalogResourceModel()
+            {
+                ResourceId = ds.DatasetId,
+                ResourceType = DcatCatalogType.Dataset
+            }));
+
+        return resources.ToList().AsReadOnly();
     }
 
     // A catalogue document copies the identifier of its tenant and publisher, the name of its publisher

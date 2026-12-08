@@ -3,6 +3,7 @@ using Bfs.Iop.Common.Api.Extensions;
 using Bfs.Iop.Core.ApiClient;
 using Bfs.Iop.Core.ApiClient.Extensions;
 using Bfs.Iop.Core.ApiClient.Health;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.Infrastructure.ApiClient;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Partner.Api.Authentication;
@@ -153,6 +154,18 @@ void ConfigureProblemDetails(ProblemDetailsOptions options, bool isDevelopmentEn
     options.IncludeExceptionDetails = (_, _) => isDevelopmentEnvironment;
 
     options.Map<ArgumentException>(x => new ProblemDetails { Type = "https://httpstatuses.com/400", Status = StatusCodes.Status400BadRequest, Title = "Bad Request", Detail = x.Message });
+
+    options.Map<BadRequestException>(x => new ProblemDetails { Type = "https://httpstatuses.com/400", Status = StatusCodes.Status400BadRequest, Title = "Bad Request", Detail = x.Message });
+
+    options.Map<ConflictException>(x => new ProblemDetails { Type = "https://httpstatuses.com/409", Status = StatusCodes.Status409Conflict, Title = "Conflict", Detail = x.Message });
+
+    options.Map<NotFoundException>(x => new ProblemDetails { Type = "https://httpstatuses.com/404", Status = StatusCodes.Status404NotFound, Title = "Not Found", Detail = x.Message });  
+
+    options.Map<UnauthorizedException>(x => new ProblemDetails { Type = "https://httpstatuses.com/401", Status = StatusCodes.Status401Unauthorized, Title = "Unauthorized", Detail = x.Message });
+
+    options.Map<ForbiddenException>(x => new ProblemDetails { Type = "https://httpstatuses.com/403", Status = StatusCodes.Status403Forbidden, Title = "Forbidden", Detail = x.Message });
+
+    options.Map<MethodNotAllowedException>(x => new ProblemDetails { Type = "https://httpstatuses.com/405", Status = StatusCodes.Status405MethodNotAllowed, Title = "Method Not Allowed", Detail = x.Message });
 
     options.Map<ApiException>(x =>
     {

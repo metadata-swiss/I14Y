@@ -56,10 +56,6 @@ public interface ISearchIndexProviderService
         Guid? resourceId = null,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyCollection<DcatCatalogResourceModel>> GetDcatCatalogResources(
-        Guid dcatCatalogId,
-        CancellationToken cancellationToken = default);
-
     Task<IReadOnlyCollection<CatalogResourceReferenceModel>> GetCatalogResourcesReferencingAgent(
         Guid agentId,
         CancellationToken cancellationToken = default);

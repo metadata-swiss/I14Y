@@ -25,7 +25,6 @@ internal static class ResourceMetadataExtensions
             AuditTrailResourceType.Concept => JsonExtension,
             AuditTrailResourceType.ConceptCodeListEntries => JsonExtension,
             AuditTrailResourceType.DcatCatalog => JsonExtension,
-            AuditTrailResourceType.DcatCatalogRecords => JsonExtension,
             AuditTrailResourceType.Dataset => JsonExtension,
             AuditTrailResourceType.DatasetStructure => TtlExtension,
             AuditTrailResourceType.DataService => JsonExtension,

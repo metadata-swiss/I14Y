@@ -6,7 +6,6 @@ public enum AuditTrailResourceType
     Concept,
     ConceptCodeListEntries,
     DcatCatalog,
-    DcatCatalogRecords,
     Dataset,
     DatasetStructure,
     DataService,

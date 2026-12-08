@@ -7,22 +7,24 @@ internal static class DcatCatalogSearchIndexExtensions
 {
     public static async Task NotifyDcatCatalogResourcesChangedAsync(
         this ISearchIndexNotifierService searchIndexNotifier,
-        IEnumerable<DcatCatalogResourceModel> resources,
+        IEnumerable<Guid> datasets,
+        IEnumerable<Guid> dataServices,
         CancellationToken cancellationToken)
     {
-        foreach (var resource in resources.Distinct())
+        foreach (var dataset in datasets.Distinct())
         {
             await searchIndexNotifier.NotifyResourceChangedAsync(
-                resource.ResourceType.ToSearchResourceType(),
-                resource.ResourceId,
+                SearchResourceType.Dataset,
+                dataset,
+                cancellationToken);
+        }
+
+        foreach (var dataService in dataServices.Distinct())
+        {
+            await searchIndexNotifier.NotifyResourceChangedAsync(
+                SearchResourceType.DataService,
+                dataService,
                 cancellationToken);
         }
     }
-
-    private static SearchResourceType ToSearchResourceType(this DcatCatalogType type) => type switch
-    {
-        DcatCatalogType.Dataset => SearchResourceType.Dataset,
-        DcatCatalogType.DataService => SearchResourceType.DataService,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
-    };
 }
