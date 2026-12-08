@@ -16,6 +16,11 @@ internal sealed class TripleStoreOptions
 
     public string GetConnectionString()
     {
+        if (Username?.Contains(';') == true || Password?.Contains(';') == true)
+        {
+            throw new InvalidOperationException("TripleStore credentials must not contain ';' when using an unescaped connection string.");
+        }
+
         return $"provider={Provider};host={Host};uid={Username};pw={Password};dataset={Dataset}";
     }
 }
