@@ -1,0 +1,21 @@
+﻿namespace Bfs.Iop.DataAccess.TripleStore;
+
+internal sealed class TripleStoreOptions
+{
+    public const string SectionName = "TripleStore";
+
+    public string? Provider { get; init; }
+
+    public string? Host { get; init; }
+
+    public string? Username { get; init; }
+
+    public string? Password { get; init; }
+
+    public string? Dataset { get; init; }
+
+    public string GetConnectionString()
+    {
+        return $"provider={Provider};host={Host};uid={Username};pw={Password};dataset={Dataset}";
+    }
+}
