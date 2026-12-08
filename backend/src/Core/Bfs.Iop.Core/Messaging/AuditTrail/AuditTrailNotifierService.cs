@@ -1,6 +1,5 @@
 ﻿using Bfs.Iop.AuditTrail.Abstractions.Models;
 using Bfs.Iop.AuditTrail.ApiClient;
-using Bfs.Iop.AuditTrail.ApiClient.Configuration;
 using Bfs.Iop.Common.Extensions;
 using Bfs.Iop.Common.Messaging;
 using Bfs.Iop.DataAccess.Contracts;
@@ -8,7 +7,6 @@ using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Helpers;
 using Bfs.Iop.Infrastructure.Security.Services;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Bfs.Iop.Core.Messaging.AuditTrail;
 
