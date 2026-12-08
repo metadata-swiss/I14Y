@@ -21167,6 +21167,44 @@
         ],
         "type": "string"
       },
+      "LocalizedStringModel": {
+        "required": [
+          "language",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LocalizedStringModelSearchCountResultItem": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "$ref": "#/components/schemas/LocalizedStringModel"
+          },
+          "searchKey": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "MappingRelationInputModel": {
         "required": [
           "relationType",
@@ -22251,7 +22289,7 @@
           "keywords": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StringSearchCountResultItem"
+              "$ref": "#/components/schemas/LocalizedStringModelSearchCountResultItem"
             },
             "nullable": true
           },

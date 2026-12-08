@@ -1,4 +1,4 @@
-﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions;
 
 namespace Bfs.Iop.Core.Abstractions.Models;
 
@@ -16,7 +16,8 @@ public sealed record SearchCountResultModel
 
     public IEnumerable<SearchCountResultItem<VocabularyEntryModel>> Formats { get; init; } = [];
 
-    public IEnumerable<SearchCountResultItem<string>> Keywords { get; init; } = [];
+    // One item per keyword and language. The keywords filter takes them back as "{language}:{text}", "de:verkehr".
+    public IEnumerable<SearchCountResultItem<LocalizedStringModel>> Keywords { get; init; } = [];
 
     public IEnumerable<SearchCountResultItem<VocabularyEntryModel>> Licenses { get; init; } = [];
 

@@ -346,7 +346,7 @@ internal static class CatalogQueryBuilder
         AddTerms(clauses, EsCatalogFields.PublisherKey,
             filter.PublisherIdentifiers.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.ToLowerInvariant()));
         AddTerms(clauses, EsCatalogFields.KeywordFilter,
-            filter.Keywords.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()));
+            filter.Keywords.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).SelectMany(KeywordFilterValues));
 
         if (filter.Structure.HasValue)
         {
@@ -360,6 +360,18 @@ internal static class CatalogQueryBuilder
         }
 
         return clauses;
+    }
+
+    // Keywords are indexed with their language, "en:train". A selection from the keyword counts names
+    // one that way and matches that language only; a bare keyword, "train", matches it in any language.
+    private static IEnumerable<string> KeywordFilterValues(string keyword)
+    {
+        var separator = keyword.IndexOf(':');
+
+        var hasLanguage = separator > 0
+            && EsCatalogFields.Languages.Contains(keyword[..separator], StringComparer.OrdinalIgnoreCase);
+
+        return hasLanguage ? [keyword] : EsCatalogFields.Languages.Select(language => $"{language}:{keyword}");
     }
 
     private static void AddTerms(List<object> clauses, string field, IEnumerable<string?> values)

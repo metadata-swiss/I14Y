@@ -138,12 +138,12 @@ public class CatalogFacetTests
     }
 
     [Test]
-    public void The_search_query_filters_keywords_on_the_language_independent_field_trimmed_and_without_blanks()
+    public void The_search_query_filters_a_bare_keyword_in_every_language_and_a_selected_one_in_its_own()
     {
         var body = CatalogQueryBuilder.BuildSearchBody(
             null,
             German,
-            new CatalogSearchFilter { Keywords = [" train ", " ", "bus"] },
+            new CatalogSearchFilter { Keywords = [" train ", " ", "fr:bus"] },
             SearchCaller.Anonymous,
             DefaultScoring.Catalog,
             from: 0,
@@ -157,7 +157,9 @@ public class CatalogFacetTests
             .Single();
 
         keywordTerms.EnumerateArray().Select(x => x.GetString())
-            .Should().BeEquivalentTo(["train", "bus"], because: "values are trimmed and blank values are dropped");
+            .Should().BeEquivalentTo(
+                ["de:train", "fr:train", "it:train", "en:train", "rm:train", "fr:bus"],
+                because: "values are trimmed, blanks dropped, and a keyword without a language matches any language");
     }
 
     [Test]

@@ -114,9 +114,9 @@ internal static class CatalogDocumentFactory
         SetIfPresent(doc, EsCatalogFields.Keyword, entry.Keywords);
         SetIfPresent(doc, EsCatalogFields.KeywordFilter,
             entry.Keywords
-                .SelectMany(x => x.ToDictionary().Values)
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .Select(x => x.Trim())
+                .SelectMany(x => x.ToDictionary())
+                .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+                .Select(x => $"{x.Key}:{x.Value.Trim()}")
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray());
 

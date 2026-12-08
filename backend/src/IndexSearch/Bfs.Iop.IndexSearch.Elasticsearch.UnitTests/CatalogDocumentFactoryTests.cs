@@ -181,4 +181,23 @@ public class CatalogDocumentFactoryTests
 
         doc.Should().NotContainKey(EsCatalogFields.DcatCatalogs);
     }
+
+    [Test]
+    public void Keywords_are_written_for_the_filter_with_their_language_trimmed_and_without_blanks()
+    {
+        var doc = CatalogDocumentFactory.Build(
+            Entry() with
+            {
+                Keywords =
+                [
+                    new MultiLanguageModel { De = " Verkehr ", Fr = "Transport", En = " " },
+                    new MultiLanguageModel { En = "Transport" },
+                ],
+            },
+            DefaultScoring.Catalog).Body;
+
+        doc[EsCatalogFields.KeywordFilter].Should().BeEquivalentTo(
+            new[] { "de:Verkehr", "fr:Transport", "en:Transport" },
+            because: "the same word in two languages is two keywords");
+    }
 }
