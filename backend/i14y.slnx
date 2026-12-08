@@ -42,6 +42,7 @@
   <Folder Name="/Data/">
     <Project Path="src/Data/Bfs.Iop.DataAccess.Abstractions/Bfs.Iop.DataAccess.Abstractions.csproj" Id="d1d1f1d9-2f8f-4045-b647-28fb20ea0b6c" />
     <Project Path="src/Data/Bfs.Iop.DataAccess.Relational/Bfs.Iop.DataAccess.Relational.csproj" Id="d433b903-bf57-43dd-96ac-367bdd5381a4" />
+    <Project Path="src/Data/Bfs.Iop.DataAccess.TripleStore/Bfs.Iop.DataAccess.TripleStore.csproj" Id="04e22936-6106-4cb8-9a71-998ded836073" />
     <Project Path="src/Data/Bfs.Iop.DataAccess/Bfs.Iop.DataAccess.csproj" Id="e2cadcc4-8acf-43de-9717-f372b13b1bff" />
   </Folder>
   <Folder Name="/Data/Tests/">
@@ -64,11 +65,11 @@
     <Project Path="src/IndexSearch/Bfs.Iop.IndexSearch.Elasticsearch/Bfs.Iop.IndexSearch.Elasticsearch.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
-    <Project Path="src/Infrastructure/Bfs.Iop.Infrastructure.FileStorage/Bfs.Iop.Infrastructure.FileStorage.csproj" />
     <Project Path="src/Infrastructure/Bfs.Iop.Common.Api/Bfs.Iop.Common.Api.csproj" Id="2789703f-c8b6-4fde-942e-144cb0100ba8" />
     <Project Path="src/Infrastructure/Bfs.Iop.Common/Bfs.Iop.Common.csproj" Id="fb18fa7f-a979-4101-822e-eb21aef813b1" />
     <Project Path="src/Infrastructure/Bfs.Iop.Infrastructure.ApiClient.Generator/Bfs.Iop.Infrastructure.ApiClient.Generator.csproj" />
     <Project Path="src/Infrastructure/Bfs.Iop.Infrastructure.ApiClient/Bfs.Iop.Infrastructure.ApiClient.csproj" />
+    <Project Path="src/Infrastructure/Bfs.Iop.Infrastructure.FileStorage/Bfs.Iop.Infrastructure.FileStorage.csproj" />
     <Project Path="src/Infrastructure/Bfs.Iop.Infrastructure.Security/Bfs.Iop.Infrastructure.Security.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/Tests/">

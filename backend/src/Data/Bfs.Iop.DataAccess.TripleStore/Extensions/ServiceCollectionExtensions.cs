@@ -1,0 +1,28 @@
+﻿using Bfs.Iop.DataAccess.TripleStore.Rdf;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Semiodesk.Trinity;
+using Semiodesk.Trinity.Store.Fuseki;
+
+namespace Bfs.Iop.DataAccess.TripleStore.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddTripleStoreServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services, nameof(services));
+        ArgumentNullException.ThrowIfNull(configuration, nameof(configuration));
+
+        MappingDiscovery.RegisterAssembly(typeof(Agent).Assembly);
+        StoreFactory.LoadProvider<FusekiStoreProvider>();
+
+        var options = configuration.GetSection(TripleStoreOptions.SectionName).Get<TripleStoreOptions>()
+            ?? throw new InvalidOperationException($"Configuration section '{TripleStoreOptions.SectionName}' is missing.");
+
+        var connectionString = options.GetConnectionString();
+
+        services.AddScoped(_ => StoreFactory.CreateStore(connectionString));
+
+        return services;
+    }
+}
