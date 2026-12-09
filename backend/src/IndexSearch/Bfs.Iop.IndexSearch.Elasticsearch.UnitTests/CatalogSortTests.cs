@@ -1,9 +1,9 @@
 using System.Text.Json;
 using AwesomeAssertions;
 using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.IndexSearch.Contracts;
 using Bfs.Iop.IndexSearch.Contracts.Indexing;
 using Bfs.Iop.IndexSearch.Contracts.Search;
-using Bfs.Iop.IndexSearch.Elasticsearch;
 
 namespace Bfs.Iop.IndexSearch.Elasticsearch.UnitTests;
 
@@ -13,12 +13,25 @@ public class CatalogSortTests
     private static readonly string[] AllLanguages = ["de", "en", "fr", "it", "rm"];
 
     private static readonly string[] RelevanceChain =
-        ["_score", EsCatalogFields.RegistrationStatusWeight, EsCatalogFields.ReuseCount, EsCatalogFields.VersionSort];
+        ["_score", EsCatalogFields.RegistrationStatusWeight, EsCatalogFields.ReuseCount, EsCatalogFields.VersionSort, EsCatalogFields.Id];
 
     [Test]
     public void Relevance_orders_by_score_then_status_then_reuse_then_version()
     {
         SortKeys(Body(CatalogSearchSort.Relevance)).Should().Equal(RelevanceChain);
+    }
+
+    [TestCase(IndexStructureOption.WithStructure)]
+    [TestCase(IndexStructureOption.WithoutStructure)]
+    public void Filtered_dataset_pages_break_relevance_ties_by_resource_id(IndexStructureOption structure)
+    {
+        var filter = new CatalogSearchFilter { Types = [SearchResourceType.Dataset], Structure = structure };
+        var body = Parse(CatalogQueryBuilder.BuildSearchBody(
+            null, AllLanguages, filter, SearchCaller.Anonymous, DefaultScoring.Catalog,
+            from: 100, size: 100, CatalogSearchSort.Relevance, "de"));
+
+        SortKeys(body).Should().Equal(RelevanceChain);
+        SortOn(body, EsCatalogFields.Id).GetProperty("order").GetString().Should().Be("asc");
     }
 
     [Test]
