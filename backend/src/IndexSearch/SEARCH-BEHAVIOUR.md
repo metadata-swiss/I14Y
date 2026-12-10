@@ -34,18 +34,20 @@ Matching happens two ways at once:
   genuinely contains your word ranks above one that merely contains it as a fragment.
 
 **Step 3 — results are scored and ordered.**
-Each match gets a relevance score, and results are ordered by four things in turn:
+Each match gets a relevance score. The catalog applies these sort keys in order.
 
 1. **How well the text matched.** What a resource is called counts far more than what it says about
    itself, so an exact title beats a description that merely repeats your word.
 2. **Registration status**, for resources that matched equally well — better-established resources
    rise, in this order: preferred standard, standard, qualified, recorded, candidate, incomplete,
    superseded, retired. A resource indexed before this field existed ranks as *recorded*.
-3. **Version, newest first**, for resources that matched equally well *and* share a registration
-   status — typically the versions of one concept, such as *Kantone, Bezirke und Gemeinden*. Each part
+3. **How often the resource is reused**, highest first, for resources with equal scores and status.
+4. **Version, newest first**, for resources still tied — typically the versions of one concept,
+   such as *Kantone, Bezirke und Gemeinden*. Each part
    of the version is compared as a number, so `2024.1.0` comes before `2022.10.0`, which comes before
    `2022.9.1`. A resource without a version, or whose version has no digits, comes last.
-4. **How often the resource is reused**, for resources that tie on all of the above.
+5. **Resource ID**, ascending. This gives tied resources a consistent order across page requests
+   while the catalog stays the same.
 
 **How versions are compared.** The index sorts the version as text, one character at a time, so on
 its own `2022.9.1` would come before `2022.10.0` (because `9` is greater than `1`), and `9.0.0` before
