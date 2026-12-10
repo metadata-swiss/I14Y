@@ -142,9 +142,8 @@ internal static class PublicServiceMappingExtensions
             ArgumentNullException.ThrowIfNull(entities, nameof(entities));
 
             return inputModels.Select(
-                (r, i) => r.MapToPublicServiceIsDescribedAt(entities.Count > i
-                    ? entities.ElementAt(i)
-                    : new()));
+                r => r.MapToPublicServiceIsDescribedAt(
+                    entities.FirstOrDefault(x => x.IsDescribedAtId == r.Id) ?? new()));
         }
 
     private static PublicServiceRelation MapToPublicServiceRelation(
@@ -168,9 +167,8 @@ internal static class PublicServiceMappingExtensions
         ArgumentNullException.ThrowIfNull(entities, nameof(entities));
 
         return inputModels.Select(
-            (r, i) => r.MapToPublicServiceRelation(entities.Count > i
-                ? entities.ElementAt(i)
-                : new()));
+            r => r.MapToPublicServiceRelation(
+                entities.FirstOrDefault(x => x.RelationId == r.Id) ?? new()));
     }
 
     private static PublicServiceRequires MapToPublicServiceRequires(
@@ -194,8 +192,7 @@ internal static class PublicServiceMappingExtensions
         ArgumentNullException.ThrowIfNull(entities, nameof(entities));
 
         return inputModels.Select(
-            (r, i) => r.MapToPublicServiceRequires(entities.Count > i
-                ? entities.ElementAt(i)
-                : new()));
+            r => r.MapToPublicServiceRequires(
+                entities.FirstOrDefault(x => x.RequiresId == r.Id) ?? new()));
     }
 }

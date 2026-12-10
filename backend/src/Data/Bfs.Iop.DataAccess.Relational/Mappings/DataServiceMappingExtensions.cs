@@ -125,9 +125,10 @@ internal static class DataServiceMappingExtensions
         ArgumentNullException.ThrowIfNull(inputModels, nameof(inputModels));
         ArgumentNullException.ThrowIfNull(entities, nameof(entities));
 
+        // Match existing rows by target id, not by position
+
         return inputModels.Select(
-            (r, i) => r.MapToDataServiceDataset(entities.Count > i
-                ? entities.ElementAt(i)
-                : new()));
+            r => r.MapToDataServiceDataset(
+                entities.FirstOrDefault(x => x.DatasetId == r.Id) ?? new()));
     }
 }
