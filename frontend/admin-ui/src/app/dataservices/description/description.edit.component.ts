@@ -132,8 +132,6 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 
 		this.allowActionService.readonly$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.readonly = x));
 
-		this.dataServiceService.registrationStatusInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.registrationStatusInfo = x));
-
 		this.getAgents().then(_ => {
 			if (this.isVersionMode()) {
 				this.initVersionMode();
@@ -156,6 +154,7 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 						this.updateTitle();
 					});
 					this.dataServiceService.publicationLevelInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.publicationLevelInfo = x));
+					this.dataServiceService.registrationStatusInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.registrationStatusInfo = x));
 				}
 			} else {
 				this.dto = this.createEmptyDto();
@@ -258,7 +257,6 @@ export class DescriptionEditComponent implements OnInit, AfterViewInit, OnDestro
 			this.form.get(FORM_FIELD_VERSION)?.setValidators([Validators.required]);
 			this.form.get(FORM_FIELD_VERSION)?.updateValueAndValidity();
 		});
-		this.dataServiceService.publicationLevelInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(x => (this.publicationLevelInfo = x));
 	}
 
 	getLicenses(): void {
