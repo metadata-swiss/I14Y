@@ -6,7 +6,7 @@ namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 internal partial class AdmsIdentifier : Resource
 {
     public const string RdfNamespace = RdfOntology.Adms.Namespace;
-    public const string RdfResourceName = "identifier";
+    public const string RdfResourceName = "admsIdentifier";
 
     public AdmsIdentifier(UriRef uri) : base(uri)
     { }
