@@ -338,5 +338,3 @@ frontend/admin-ui/ssl/*.crt
 # Playwright / e2e test failure recordings
 **/Videos/
 *.webm
-
-.github/copilot-instructions.md
