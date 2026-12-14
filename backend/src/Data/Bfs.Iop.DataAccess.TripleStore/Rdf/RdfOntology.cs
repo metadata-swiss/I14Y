@@ -76,7 +76,7 @@ internal static class RdfOntology
         public const string PrefLabel = $"{Namespace}prefLabel";
     }
 
-    public static class Vcard
+    public static class VCard
     {
         public const string Prefix = "vcard";
         public const string Namespace = "http://www.w3.org/2006/vcard/ns#";
