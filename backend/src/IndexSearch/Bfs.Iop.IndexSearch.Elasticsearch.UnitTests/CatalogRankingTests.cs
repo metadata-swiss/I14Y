@@ -28,7 +28,8 @@ public class CatalogRankingTests
             "_score",
             EsCatalogFields.RegistrationStatusWeight,
             EsCatalogFields.ReuseCount,
-            EsCatalogFields.VersionSort);
+            EsCatalogFields.VersionSort,
+            EsCatalogFields.Id);
 
         // Descending, or the search returns its worst matches first.
         body.GetProperty("sort")[0].GetProperty("_score").GetString().Should().Be("desc");

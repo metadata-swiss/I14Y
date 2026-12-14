@@ -97,6 +97,8 @@ internal static class CatalogQueryBuilder
         SortClause(EsCatalogFields.RegistrationStatusWeight, Descending, scoring.RecordedWeight, "integer"),
         SortClause(EsCatalogFields.ReuseCount, Descending, "_last", "integer"),
         SortClause(EsCatalogFields.VersionSort, Descending, "_last", "keyword"),
+        // Equal-ranked resources must keep the same order across page requests served by different replicas.
+        SortClause(EsCatalogFields.Id, Ascending, "_last", "keyword"),
         .. then,
     ];
 
