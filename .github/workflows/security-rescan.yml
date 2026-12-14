@@ -194,3 +194,35 @@ jobs:
             --minimum-security-severity 9.0 \
             --warning-minimum-security-severity 7.0 \
             --label "Trivy image scan (${{ matrix.component }})"
+
+  notify-failure:
+    name: Open issue on failure
+    needs: [dotnet-dependencies, npm-dependencies, container-images]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Open issue for failed security rescan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          failed_jobs=$(gh run view "$RUN_ID" --json jobs \
+            --jq '.jobs[] | select(.conclusion == "failure") | "- [\(.name)](\(.url))"')
+          body="$RUNNER_TEMP/issue-body.md"
+          {
+            echo "The security rescan failed: $RUN_URL"
+            echo
+            echo "Failed jobs:"
+            echo "$failed_jobs"
+            echo
+            echo "The vulnerabilities are listed in the annotations and artifacts of the run."
+            echo
+            echo "cc @SergiyGoloviatinskiBFS @FabriceGouziBFS @NunoCanadasBFS @YujieZhengBFS @FabianSantiBFS @FlorianePochonLevitBFS"
+          } > "$body"
+          gh issue create --title "Security rescan failed ($(date -u +%F))" --body-file "$body"
