@@ -375,20 +375,46 @@ jobs:
             --resource-group "$RG" \
             --image "$IMAGE"
 
+      # The DEV audit trail runs on AKS since 2026-12-14 (deployment/audittrail, git repository on a ReadWriteOnce disk),
+      # no longer as the Container App. The Deployment uses the Recreate strategy, so each rollout stops the old pod
+      # before the new one starts: the audit trail is unavailable for roughly half a minute.
       - name: Deploy to DEV Audit trail
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && matrix.component == 'audittrail'
         env:
           AZURE_ACR_LOGIN_SERVER: ${{ secrets.AZURE_ACR_LOGIN_SERVER }}
-          APP_NAME: ${{ vars.AZURE_CONTAINERAPP_NAME_AUDITTRAIL }}
-          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AKS_SUBSCRIPTION_ID: ${{ secrets.AZURE_AKS_SUBSCRIPTION_ID }}
+          AKS_RG: ${{ vars.AZURE_AKS_RESOURCE_GROUP }}
+          AKS_CLUSTER: ${{ vars.AZURE_AKS_CLUSTER_NAME }}
+          NAMESPACE: ${{ vars.AZURE_AKS_AUDITTRAIL_NAMESPACE }}
           IMAGE_NAME: iop-audittrail-api
         run: |
+          set -euo pipefail
+          : "${NAMESPACE:?The DEV environment variable AZURE_AKS_AUDITTRAIL_NAMESPACE is not set}"
           IMAGE="${AZURE_ACR_LOGIN_SERVER}/${IMAGE_NAME}:$DOCKER_VERSION"
-          echo "Updating Container App $APP_NAME in $RG to image $IMAGE"
-          az containerapp update \
-            --name "$APP_NAME" \
-            --resource-group "$RG" \
-            --image "$IMAGE"
+
+          az account set --subscription "$AKS_SUBSCRIPTION_ID"
+
+          echo "Rolling deployment/audittrail in $AKS_CLUSTER ($AKS_RG) to $IMAGE"
+
+          assert_kubectl_succeeded() {
+            local output="$1" step="$2"
+            echo "$output"
+            if ! grep -qE 'with exitcode=[0-9]+' <<<"$output"; then
+              echo "::error::$step returned no status before Azure stopped waiting; the result is unknown."
+              exit 1
+            fi
+            if ! grep -qE 'with exitcode=0( |$)' <<<"$output"; then
+              echo "::error::$step failed inside the cluster. See the output above."
+              exit 1
+            fi
+          }
+
+          patch=$(az aks command invoke -g "$AKS_RG" -n "$AKS_CLUSTER" --command \
+            "kubectl -n $NAMESPACE set image deployment/audittrail audittrail=$IMAGE")
+          assert_kubectl_succeeded "$patch" "set image"
+          rollout=$(az aks command invoke -g "$AKS_RG" -n "$AKS_CLUSTER" --command \
+            "kubectl -n $NAMESPACE rollout status deployment/audittrail --timeout=300s")
+          assert_kubectl_succeeded "$rollout" "rollout status"
 
       - name: Deploy to DEV indexsearch
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && matrix.component == 'indexsearch'
