@@ -1,5 +1,6 @@
 ﻿using Bfs.Iop.Common.Api.Attributes;
 using Bfs.Iop.DataAccess.Relational2TripleStore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading;
@@ -9,6 +10,7 @@ namespace Bfs.Iop.Core.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class DebugController : ControllerBase
 {
     private readonly IAgentsImporter _agentsImporter;
