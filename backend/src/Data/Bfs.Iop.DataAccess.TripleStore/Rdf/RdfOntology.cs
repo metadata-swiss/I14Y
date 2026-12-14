@@ -8,7 +8,7 @@ internal static class RdfOntology
         public const string Namespace = "http://www.w3.org/ns/adms#";
 
         public const string Identifier = $"{Namespace}identifier";
-        public const string SchemaAgency = $"{Namespace}schemaAgency";
+        public const string SchemeAgency = $"{Namespace}schemeAgency";
     }
 
     public static class Dcat

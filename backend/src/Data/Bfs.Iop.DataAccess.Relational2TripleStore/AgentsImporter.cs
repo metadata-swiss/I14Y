@@ -130,7 +130,7 @@ internal sealed class AgentsImporter : IAgentsImporter
         agent.Identifier = model.Identifier;
 
         agent.ContactPoint ??= agent.Model.CreateResource<RdfVcard>(UriHelper.CreateUri(agent.Uri, RdfVcard.RdfResourceName));
-        agent.ContactPoint.MapFromVCardModel(model.ContactPoint);
+        agent.ContactPoint.MapFromVCardModel(model.ContactPoint!);
 
         agent.PrefLabel.MapFromMultiLanguageModel(model.PrefLabel);
         agent.Name.MapFromMultiLanguageModel(model.Name);

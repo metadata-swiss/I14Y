@@ -6,7 +6,7 @@ namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 internal partial class Agent : MainResource
 {
     public const string RdfNamespace = RdfOntology.Mds.Namespace;
-    public const string RdfResourceName = "organization";
+    public const string RdfResourceName = "Organization";
 
     public Agent(UriRef uri) : base(uri)
     { }

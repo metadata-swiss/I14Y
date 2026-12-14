@@ -6,7 +6,7 @@ namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 internal partial class VCard : Resource
 {
     public const string RdfNamespace = RdfOntology.Mds.Namespace;
-    public const string RdfResourceName = "vcard";
+    public const string RdfResourceName = "VCard";
 
     public VCard(UriRef uri) : base(uri)
     { }

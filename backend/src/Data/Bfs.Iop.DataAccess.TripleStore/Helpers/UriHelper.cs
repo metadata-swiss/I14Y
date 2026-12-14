@@ -11,7 +11,7 @@ internal static class UriHelper
 
         var ns = baseUri.TrimEnd("#").TrimEnd("/");
 
-        return new UriRef($"{ns}/{rdfResourceName}/{id}");
+        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}/{id}");
     }
 
     public static UriRef CreateUri(UriRef baseUri, string rdfResourceName)
@@ -21,6 +21,6 @@ internal static class UriHelper
 
         var ns = baseUri.AbsoluteUri.TrimEnd("#").TrimEnd("/");
 
-        return new UriRef($"{ns}/{rdfResourceName}");
+        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}");
     }
 }
