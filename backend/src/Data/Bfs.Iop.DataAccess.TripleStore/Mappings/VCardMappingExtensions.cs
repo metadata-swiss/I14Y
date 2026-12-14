@@ -6,14 +6,10 @@ namespace Bfs.Iop.DataAccess.TripleStore.Mappings;
 
 internal static class VCardMappingExtensions
 {
-    public static void MapFromVCardModel(this VCard vCard, VCardModel? model)
+    public static void MapFromVCardModel(this VCard vCard, VCardModel model)
     {
         ArgumentNullException.ThrowIfNull(vCard, nameof(vCard));
-        
-        if (model is null)
-        {
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(model, nameof(model));
 
         vCard.HasEmail = model.HasEmail;
         vCard.HasTelephone = model.HasTelephone;
