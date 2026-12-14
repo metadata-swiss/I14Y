@@ -30,6 +30,7 @@
   </ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Data\Bfs.Iop.DataAccess.Relational2TripleStore\Bfs.Iop.DataAccess.Relational2TripleStore.csproj" />
 		<ProjectReference Include="..\..\Infrastructure\Bfs.Iop.Common.Api\Bfs.Iop.Common.Api.csproj" />
 		<ProjectReference Include="..\Bfs.Iop.Core\Bfs.Iop.Core.csproj" />
 		<ProjectReference Include="..\..\Infrastructure\Bfs.Iop.Infrastructure.Security\Bfs.Iop.Infrastructure.Security.csproj" />

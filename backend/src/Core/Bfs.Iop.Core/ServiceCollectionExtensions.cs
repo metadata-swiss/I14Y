@@ -13,6 +13,7 @@ using Bfs.Iop.Core.Services;
 using Bfs.Iop.Core.Services.Contracts;
 using Bfs.Iop.DataAccess.Relational;
 using Bfs.Iop.DataAccess.Relational.Extensions;
+using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.IndexSearch.ApiClient.Extensions;
 using Bfs.Iop.Infrastructure.FileStorage;
 using Cerise;
@@ -64,6 +65,8 @@ public static class ServiceCollectionExtensions
                 .AddLinkedDataAndFileStorageServices(configuration)
                 .AddIndexSearchServices(configuration);
         }
+
+        services.AddTripleStoreServices(configuration);        
 
         return services;
     }

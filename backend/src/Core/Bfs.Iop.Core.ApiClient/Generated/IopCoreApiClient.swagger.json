@@ -11887,6 +11887,63 @@
         }
       }
     },
+    "/api/Debug/agents/to-triple-store/{id}": {
+      "post": {
+        "tags": [
+          "Debug"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Debug/agents/to-triple-store": {
+      "post": {
+        "tags": [
+          "Debug"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/FilterConfigurations/{id}": {
       "get": {
         "tags": [
@@ -22837,6 +22894,9 @@
     },
     {
       "name": "DcatCatalogs"
+    },
+    {
+      "name": "Debug"
     },
     {
       "name": "FilterConfigurations"

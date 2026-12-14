@@ -4,6 +4,7 @@ using Bfs.Iop.Core.Api.Health;
 using Bfs.Iop.Core.Api.Middleware;
 using Bfs.Iop.Core.Api.Swagger;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
+using Bfs.Iop.DataAccess.Relational2TripleStore;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Services;
 using FluentValidation;
@@ -164,6 +165,9 @@ public class Startup
             .AddCheck<DatabaseHealthCheck>("Database");
 
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, IopAuthorizationMiddlewareResultHandler>();
+
+        services.AddRelational2TripleStoreServices();
+        //services.AddRelational2TripleStoreServices();
     }
 
     private static ProblemDetails MapValidationException(ValidationException exception)

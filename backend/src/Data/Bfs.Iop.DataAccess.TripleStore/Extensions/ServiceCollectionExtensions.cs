@@ -1,4 +1,6 @@
-﻿using Bfs.Iop.DataAccess.TripleStore.Rdf;
+﻿using Bfs.Iop.DataAccess.TripleStore.Contracts;
+using Bfs.Iop.DataAccess.TripleStore.Rdf;
+using Bfs.Iop.DataAccess.TripleStore.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Semiodesk.Trinity;
@@ -23,6 +25,14 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped(_ => StoreFactory.CreateStore(connectionString));
 
+        services.AddRdfServices();
+
+        return services;
+    }
+
+    private static IServiceCollection AddRdfServices(this IServiceCollection services)
+    {
+        services.AddScoped<IRdfAgentsService, AgentsService>();
         return services;
     }
 }
