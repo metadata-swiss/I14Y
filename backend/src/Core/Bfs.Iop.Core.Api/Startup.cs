@@ -167,7 +167,6 @@ public class Startup
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, IopAuthorizationMiddlewareResultHandler>();
 
         services.AddRelational2TripleStoreServices();
-        //services.AddRelational2TripleStoreServices();
     }
 
     private static ProblemDetails MapValidationException(ValidationException exception)
