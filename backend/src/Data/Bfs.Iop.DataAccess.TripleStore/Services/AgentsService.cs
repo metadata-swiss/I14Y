@@ -1,6 +1,7 @@
 ﻿using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.TripleStore.Contracts;
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
+using Bfs.Iop.DataAccess.TripleStore.Helpers;
 using Bfs.Iop.DataAccess.TripleStore.Mappings;
 using Bfs.Iop.DataAccess.TripleStore.Rdf;
 using Bfs.Iop.Infrastructure.Security.Services;
@@ -31,7 +32,11 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     public Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
+
+        _store.RemoveModel(uri);
+
+        return Task.CompletedTask;
     }
 
     public Task<AgentModel> GetAgent(Guid id, CancellationToken cancellationToken = default)

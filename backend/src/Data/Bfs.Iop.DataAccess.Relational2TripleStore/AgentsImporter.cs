@@ -8,6 +8,7 @@ using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.DataAccess.TripleStore.Helpers;
 using Bfs.Iop.DataAccess.TripleStore.Mappings;
 using Bfs.Iop.DataAccess.TripleStore.Rdf;
+using Bfs.Iop.DataAccess.Vocabularies;
 using Microsoft.EntityFrameworkCore;
 using Semiodesk.Trinity;
 
@@ -108,6 +109,13 @@ internal sealed class AgentsImporter : IAgentsImporter
 
     private void AddAgentToStore(Guid id, AgentModel model)
     {
+        var uri = UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, id);
+
+        if (_store.GetModel(uri) is not null)
+        {
+            _store.RemoveModel(uri);
+        }
+
         var agent = _store.CreateResource<RdfAgent>(id);
 
         MapFromAgentModel(agent, model);
@@ -122,14 +130,14 @@ internal sealed class AgentsImporter : IAgentsImporter
         agent.Commit();
     }
 
-    private static void MapFromAgentModel(RdfAgent agent, AgentModel model)
+    private void MapFromAgentModel(RdfAgent agent, AgentModel model)
     {
         ArgumentNullException.ThrowIfNull(agent, nameof(agent));
         ArgumentNullException.ThrowIfNull(model, nameof(model));
 
         agent.Identifier = model.Identifier;
 
-        agent.ContactPoint ??= agent.Model.CreateResource<RdfVcard>(UriHelper.CreateUri(agent.Uri, RdfVcard.RdfResourceName));
+        agent.ContactPoint ??= agent.Model.CreateResource<RdfVcard>(UriHelper.CreateUriForResource(agent.Uri, RdfVcard.RdfResourceName));
         agent.ContactPoint.MapFromVCardModel(model.ContactPoint!);
 
         agent.PrefLabel.MapFromMultiLanguageModel(model.PrefLabel);
@@ -140,7 +148,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         agent.SubOrganizationOf = model.SubOrganizationOf is null
             ? null
-            : UriHelper.CreateUri(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, model.SubOrganizationOf.Id);
+            : UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, model.SubOrganizationOf.Id);
 
         agent.Images.Clear();
         foreach (var image in model.Images)
@@ -154,21 +162,21 @@ internal sealed class AgentsImporter : IAgentsImporter
             agent.Spatial.Add(spatial);
         }
 
-        agent.Classification = model.Classification?.Uri is null
+        agent.Classification = model.Classification is null
             ? null
-            : new UriRef(model.Classification.Uri);
+            : GetCodeListEntryUri<LegalFormVocabulary>(model.Classification.Code);
 
         agent.SpatialCH.Clear();
-        foreach (var spatialCH in model.SpatialCH.Where(x => x.Uri is not null))
+        foreach (var spatialCH in model.SpatialCH)
         {
-            agent.SpatialCH.Add(new UriRef(spatialCH.Uri!));
+            agent.SpatialCH.Add(GetCodeListEntryUri<SpatialCHVocabulary>(spatialCH.Code));
         }
 
         agent.AdmsIdentifiers.Clear();
 
         if (!string.IsNullOrWhiteSpace(model.Uid))
         {
-            var admsIdentifierUri = UriHelper.CreateUri(agent.Uri, $"{AdmsIdentifier.RdfResourceName}_0");
+            var admsIdentifierUri = UriHelper.CreateUriForResource(agent.Uri, $"{AdmsIdentifier.RdfResourceName}_0");
             var admsIdentifier = agent.Model.CreateResource<AdmsIdentifier>(admsIdentifierUri);
 
             admsIdentifier.Notation = model.Uid;
@@ -179,7 +187,20 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         agent.CreatedAt = model.System.CreatedAt.UtcDateTime;
         agent.ModifiedAt = model.System.ModifiedAt?.UtcDateTime;
-        agent.CreationType = model.System.CreationType?.ToString()!;
+        agent.CreationType = model.System.CreationType is null
+            ? null
+            : new UriRef($"{RdfOntology.Mds.Namespace}{model.System.CreationType!}");
+    }
+
+    private UriRef GetCodeListEntryUri<T>(string value) where T : IdentifiedVocabularyBase, new()
+    {
+        var a = new T();
+        var configs = _vocabulariesService.GetVocabularyConfigs().GetAwaiter().GetResult();
+        var config = configs.Single(x => x.VocabularyIdentifier == a.Identifier);
+
+        var conceptId = _dbContext.IopConcepts.Single(x => x.Identifiers.Contains(config.ConceptIdentifier) && x.Version == config.ConceptVersion).Id;
+
+        return UriHelper.CreateUriForCodeListEntry(conceptId, value);
     }
 }
 

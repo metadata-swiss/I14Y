@@ -16,5 +16,5 @@ internal abstract partial class MainResource : Resource
     public partial DateTime? ModifiedAt { get; set; }
 
     [RdfProperty(RdfOntology.Mds.CreationType)]
-    public partial string CreationType { get; set; }
+    public partial UriRef? CreationType { get; set; }
 }

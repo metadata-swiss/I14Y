@@ -22,7 +22,7 @@ internal static class VCardMappingExtensions
         }
         else
         {
-            vCard.HasAddress ??= vCard.Model.CreateResource<VCardAddress>(UriHelper.CreateUri(vCard.Uri, VCardAddress.RdfResourceName));
+            vCard.HasAddress ??= vCard.Model.CreateResource<VCardAddress>(UriHelper.CreateUriForResource(vCard.Uri, VCardAddress.RdfResourceName));
             vCard.HasAddress.MapFromMultiLanguageModel(model.HasAddress);
         }   
     }

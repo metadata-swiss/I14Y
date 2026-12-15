@@ -10,7 +10,7 @@ internal static class StoreExtensions
     {
         ArgumentNullException.ThrowIfNull(store, nameof(store));
 
-        var uri = UriHelper.CreateUri(Agent.RdfNamespace, Agent.RdfResourceName, id ?? Guid.NewGuid());
+        var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id ?? Guid.NewGuid());
         var model = store.GetModel(uri);
 
         return model.CreateResource<TResource>(uri);

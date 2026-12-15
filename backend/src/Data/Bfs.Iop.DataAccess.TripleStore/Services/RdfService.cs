@@ -2,6 +2,7 @@
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.DataAccess.TripleStore.Rdf;
 using Bfs.Iop.Infrastructure.Security.Services;
+using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Services;
 
@@ -15,10 +16,12 @@ internal abstract class RdfService<TResource> where TResource : MainResource
     {
         if (resource.CreatedAt == default)
         {
+            var creationType = _userContextService.IsTechnicalUser()
+                ? CreationType.Automated
+                : CreationType.Manual;
+
             resource.CreatedAt = DateTime.UtcNow;
-            resource.CreationType =_userContextService.IsTechnicalUser() 
-                ? CreationType.Automated.ToString()
-                : CreationType.Manual.ToString();
+            resource.CreationType = new UriRef($"{RdfOntology.Mds.Namespace}{creationType}");
         }
         else
         {
