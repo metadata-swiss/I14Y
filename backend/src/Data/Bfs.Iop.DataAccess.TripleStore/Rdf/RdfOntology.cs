@@ -1,0 +1,95 @@
+﻿namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
+
+internal static class RdfOntology
+{
+    public static class Adms
+    {
+        public const string Prefix = "adms";
+        public const string Namespace = "http://www.w3.org/ns/adms#";
+
+        public const string Identifier = $"{Namespace}identifier";
+        public const string SchemeAgency = $"{Namespace}schemeAgency";
+    }
+
+    public static class Dcat
+    {
+        public const string Prefix = "dcat";
+        public const string Namespace = "http://www.w3.org/ns/dcat#";
+
+        public const string ContactPoint = $"{Namespace}contactPoint";
+    }
+
+    public static class Dct
+    {
+        public const string Prefix = "dct";
+        public const string Namespace = "http://purl.org/dc/terms/";
+
+        public const string Created = $"{Namespace}created";
+        public const string Description = $"{Namespace}description";
+        public const string Identifier = $"{Namespace}identifier";
+        public const string Modified = $"{Namespace}modified";
+        public const string Spatial = $"{Namespace}spatial";
+    }
+
+    public static class Foaf
+    {
+        public const string Prefix = "foaf";
+        public const string Namespace = "http://xmlns.com/foaf/0.1/";
+
+        public const string HomePage = $"{Namespace}homepage";
+        public const string Name = $"{Namespace}name";
+    }
+
+    public static class Mds
+    {
+        public const string Prefix = "mds";
+        public const string Namespace = "https://register.ld.admin.ch/mds/ns#";
+
+        public const string CreationType = $"{Namespace}creationType";
+        public const string SpatialCH = $"{Namespace}spatialCH";
+    }
+
+    public static class Org
+    {
+        public const string Prefix = "org";
+        public const string Namespace = "http://www.w3.org/ns/org#";
+
+        public const string Classification = $"{Namespace}classification";
+        public const string HasSubOrganization = $"{Namespace}hasSubOrganization";
+        public const string SubOrganizationOf = $"{Namespace}subOrganizationOf";
+    }
+
+    public static class  Schema
+    {
+        public const string Prefix = "schema";
+        public const string Namespace = "http://schema.org/";
+
+        public const string Image = $"{Namespace}image";
+    }
+
+    public static class Skos
+    {
+        public const string Prefix = "skos";
+        public const string Namespace = "http://www.w3.org/2004/02/skos/core#";
+
+        public const string Notation = $"{Namespace}notation";
+        public const string PrefLabel = $"{Namespace}prefLabel";
+    }
+
+    public static class VCard
+    {
+        public const string Prefix = "vcard";
+        public const string Namespace = "http://www.w3.org/2006/vcard/ns#";
+
+        public const string CountryName = $"{Namespace}country-name";
+        public const string Fn = $"{Namespace}fn";
+        public const string HasAddress = $"{Namespace}hasAddress";
+        public const string HasEmail = $"{Namespace}hasEmail";
+        public const string HasTelephone = $"{Namespace}hasTelephone";
+        public const string Locality = $"{Namespace}locality";
+        public const string Note = $"{Namespace}note";
+        public const string PostalCode = $"{Namespace}postal-code";
+        public const string Region = $"{Namespace}region";
+        public const string StreetAddress = $"{Namespace}street-address";
+    }
+}

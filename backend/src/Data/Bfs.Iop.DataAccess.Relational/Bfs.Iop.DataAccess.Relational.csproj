@@ -47,5 +47,6 @@
     <ItemGroup>
         <InternalsVisibleTo Include="$(AssemblyName).UnitTests" />
         <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+        <InternalsVisibleTo Include="Bfs.Iop.DataAccess.Relational2TripleStore"/>
     </ItemGroup>
 </Project>

@@ -51,12 +51,29 @@ Review carefully for:
 * Type mismatches between request models, response models, domain models, DTOs, and persistence models.
 * Unsafe casts or conversions that can cause runtime failures.
 * Inconsistent nullable and non-nullable types.
+* Classes with unmanaged resources missing the implementation of the IDisposable interface. 
+* Missing using keyword for disposable objects.
 
 Do not introduce a new architectural pattern when an existing repository pattern already solves the problem.
 
 Do not add abstractions, layers, or patterns unless the change has a concrete need for them.
 
-## 4. API Compatibility
+## 4. Backend - Testing
+
+For each new functionality, suggest how it can be tested with unit tests.
+The tests should be small, concise and easy to understand.
+
+Pay attention to:
+
+* Suggest useful and simple tests, testing the functionality only.
+* Avoid to write tests for third party libraries.
+* When creating a new test class, generate its name by concatenating "Name of the class to test" + 'Tests'. Add the attribute 'TestFixture' with the class to test.
+* Use the pattern "Given_When_Then" for testing method's names.
+* In the methods, explicity split the code into the "Arrange", "Act" and "Assert" sections.
+* Use NSbstitute library for mockings.
+* Use AwsomeAssertions library for assertions. Use the AssertionScope inside the methods when more than one assertion is implemented.
+
+## 5. API Compatibility
 
 Before recommending an API change, check whether it is backward compatible.
 
@@ -77,7 +94,7 @@ Do not modify generated client code manually unless explicitly requested.
 
 Do not recommend redesigning an API when a smaller compatible change solves the problem.
 
-## 5. Angular / TypeScript
+## 6. Angular / TypeScript
 
 For Angular and TypeScript code:
 
@@ -107,7 +124,7 @@ For Angular and TypeScript code:
 * Treat compile-time type errors and likely runtime type mismatches as concrete review findings.
 
 
-## 6. Pull Request Review Priorities
+## 7. Pull Request Review Priorities
 
 When reviewing a Pull Request, prioritize findings in this order:
 
@@ -123,7 +140,7 @@ When reviewing a Pull Request, prioritize findings in this order:
 
 Do not report minor style issues when more important correctness problems exist.
 
-## 7. Review Finding Requirements
+## 8. Review Finding Requirements
 
 Only report an issue when there is a concrete technical reason.
 
@@ -152,7 +169,7 @@ Instead, identify the specific technical problem and recommend the smallest fix 
 
 Do not create findings solely because code could be made more abstract, elegant, modern, or consistent with a different design preference.
 
-## 8. Avoid AI Over-Engineering
+## 9. Avoid AI Over-Engineering
 
 Avoid AI over-engineering. Do not add complexity unless the requested change clearly requires it.
 
@@ -185,7 +202,7 @@ Before adding an abstraction, ask:
 
 If it is only for a possible future need, do not add it.
 
-## 9. Scope Control
+## 10. Scope Control
 
 A Pull Request should contain only the changes required for its stated purpose.
 
@@ -207,7 +224,7 @@ For AI-generated Pull Requests, pay particular attention to scope creep, unneces
 
 Do not recommend expanding the scope of a Pull Request unless the current implementation has a concrete correctness, security, performance, type-safety, or maintainability problem.
 
-## 10. Final Review Question
+## 11. Final Review Question
 
 Before considering a Pull Request acceptable, ask:
 

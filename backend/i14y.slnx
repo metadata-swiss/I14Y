@@ -42,11 +42,13 @@
   <Folder Name="/Data/">
     <Project Path="src/Data/Bfs.Iop.DataAccess.Abstractions/Bfs.Iop.DataAccess.Abstractions.csproj" Id="d1d1f1d9-2f8f-4045-b647-28fb20ea0b6c" />
     <Project Path="src/Data/Bfs.Iop.DataAccess.Relational/Bfs.Iop.DataAccess.Relational.csproj" Id="d433b903-bf57-43dd-96ac-367bdd5381a4" />
+    <Project Path="src/Data/Bfs.Iop.DataAccess.Relational2TripleStore/Bfs.Iop.DataAccess.Relational2TripleStore.csproj" Id="8621c9de-3bd1-4a20-9a05-6a708b140546" />
     <Project Path="src/Data/Bfs.Iop.DataAccess.TripleStore/Bfs.Iop.DataAccess.TripleStore.csproj" Id="04e22936-6106-4cb8-9a71-998ded836073" />
     <Project Path="src/Data/Bfs.Iop.DataAccess/Bfs.Iop.DataAccess.csproj" Id="e2cadcc4-8acf-43de-9717-f372b13b1bff" />
   </Folder>
   <Folder Name="/Data/Tests/">
     <Project Path="src/Data/Bfs.Iop.DataAccess.Relational.UnitTests/Bfs.Iop.DataAccess.Relational.UnitTests.csproj" Id="b2856c87-630a-44b4-ae59-863c1371f4d0" />
+    <Project Path="src/Data/Bfs.Iop.DataAccess.TripleStore.UnitTests/Bfs.Iop.DataAccess.TripleStore.UnitTests.csproj" Id="67151b40-208d-43d9-bbcf-ee927d4f154b" />
     <Project Path="src/Data/Bfs.Iop.DataAccess.UnitTests/Bfs.Iop.DataAccess.UnitTests.csproj" Id="b80396ef-58b2-454f-970a-4ea82e6da67e" />
   </Folder>
   <Folder Name="/IndexSearch/">
