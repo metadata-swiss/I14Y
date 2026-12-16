@@ -26,6 +26,8 @@ internal sealed class AgentsImporter : IAgentsImporter
 
     private readonly IStore _store;
 
+    private readonly Dictionary<string, Guid> _vocabulariesIds = [];
+
     public AgentsImporter(
         IopDbContext dbContext, 
         IStore store,
@@ -215,10 +217,14 @@ internal sealed class AgentsImporter : IAgentsImporter
     private UriRef GetCodeListEntryUri<T>(string value) where T : IdentifiedVocabularyBase, new()
     {
         var a = new T();
-        var configs = _vocabulariesService.GetVocabularyConfigs().GetAwaiter().GetResult();
-        var config = configs.Single(x => x.VocabularyIdentifier == a.Identifier);
 
-        var conceptId = _dbContext.IopConcepts.Single(x => x.Identifiers.Contains(config.ConceptIdentifier) && x.Version == config.ConceptVersion).Id;
+        if (!_vocabulariesIds.TryGetValue(a.Identifier, out Guid conceptId))
+        {
+            var configs = _vocabulariesService.GetVocabularyConfigs().GetAwaiter().GetResult();
+            var config = configs.Single(x => x.VocabularyIdentifier == a.Identifier);
+            conceptId = _dbContext.IopConcepts.Single(x => x.Identifiers.Contains(config.ConceptIdentifier) && x.Version == config.ConceptVersion).Id;
+            _vocabulariesIds[a.Identifier] = conceptId;
+        }
 
         return UriHelper.CreateUriForCodeListEntry(conceptId, value);
     }

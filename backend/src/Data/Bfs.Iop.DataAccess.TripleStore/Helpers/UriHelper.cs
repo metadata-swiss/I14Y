@@ -31,6 +31,6 @@ internal static class UriHelper
         ArgumentException.ThrowIfNullOrWhiteSpace(codeListEntryValue, nameof(codeListEntryValue));
 
         var conceptUri = CreateUriForMainResource(IopConcept.RdfNamespace, IopConcept.RdfResourceName, conceptId);
-        return new UriRef($"{conceptUri.AbsoluteUri}/{codeListEntryValue}");
+        return new UriRef($"{conceptUri.AbsoluteUri}/{Uri.EscapeDataString(codeListEntryValue)}");
     }
 }

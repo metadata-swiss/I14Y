@@ -42,6 +42,6 @@ public class TripleStoreController : ControllerBase
     public IActionResult GetAgentTtl(Guid id)
     {
         var text = _agentsImporter.ExportAgent(id);
-        return Ok(text);
+        return Content(text, "text/turtle");
     }
 }
