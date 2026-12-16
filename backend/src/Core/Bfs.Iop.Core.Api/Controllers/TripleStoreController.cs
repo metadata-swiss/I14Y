@@ -10,16 +10,16 @@ namespace Bfs.Iop.Core.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize]
-public class DebugController : ControllerBase
+public class TripleStoreController : ControllerBase
 {
     private readonly IAgentsImporter _agentsImporter;
 
-    public DebugController(IAgentsImporter agentsImporter)
+    public TripleStoreController(IAgentsImporter agentsImporter)
     {
         _agentsImporter = agentsImporter;
     }
 
+    [Authorize]
     [HttpPost("agents/to-triple-store/{id:guid}")]
     [Ok(typeof(object))]
     public async Task<IActionResult> PostAgentAsync(Guid id, CancellationToken cancellationToken)
@@ -28,11 +28,20 @@ public class DebugController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize]
     [HttpPost("agents/to-triple-store")]
     [Ok(typeof(object))]
     public async Task<IActionResult> PostAgentsAsync(CancellationToken cancellationToken)
     {
         var result = await _agentsImporter.ImportAllAgentsAsync(cancellationToken);
         return Ok(result);
+    }
+
+    [HttpGet("agents/ttl/{id:guid}")]
+    [Ok(typeof(string))]
+    public IActionResult GetAgentTtl(Guid id)
+    {
+        var text = _agentsImporter.ExportAgent(id);
+        return Ok(text);
     }
 }

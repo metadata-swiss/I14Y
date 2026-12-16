@@ -1,5 +1,6 @@
 ﻿using Bfs.Iop.Common.Serialization.Json;
 using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Contracts;
 using Bfs.Iop.DataAccess.Relational;
 using Bfs.Iop.DataAccess.Relational.Extensions;
@@ -11,7 +12,8 @@ using Bfs.Iop.DataAccess.TripleStore.Rdf;
 using Bfs.Iop.DataAccess.Vocabularies;
 using Microsoft.EntityFrameworkCore;
 using Semiodesk.Trinity;
-
+using System.Text;
+using VDS.RDF;
 using RdfAgent = Bfs.Iop.DataAccess.TripleStore.Rdf.Agent;
 using RdfVcard = Bfs.Iop.DataAccess.TripleStore.Rdf.VCard;
 
@@ -85,6 +87,24 @@ internal sealed class AgentsImporter : IAgentsImporter
             FailureCount = failedItems.Count,
             FailedItems = failedItems
         };
+    }
+
+    public string ExportAgent(Guid id)
+    {
+        var uri = UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, id);
+
+        var model = _store.GetModel(uri);
+
+        if (model is null || model.IsEmpty)
+        {
+            throw new NotFoundException($"Agent with id '{id}' not found in the triple store.");
+        }
+
+        using var stream = new MemoryStream();
+
+        model.Write(stream, RdfSerializationFormat.Turtle, RdfOntology.NamespaceMapper);
+        
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     private async Task<AgentModel> GetAgentModelAsync(Guid id, CancellationToken cancellationToken)
@@ -209,4 +229,6 @@ public interface IAgentsImporter
     Task<ImportResult> ImportAgentAsync(Guid id, CancellationToken cancellationToken);
 
     Task<ImportResult> ImportAllAgentsAsync(CancellationToken cancellationToken);
+
+    string ExportAgent(Guid id);
 }
