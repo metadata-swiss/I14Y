@@ -11,6 +11,7 @@ internal static class RdfOntology
         { Dct.Prefix, new Uri(Dct.Namespace) },
         { Foaf.Prefix, new Uri(Foaf.Namespace) },
         { Mds.Prefix, new Uri(Mds.Namespace) },
+        { MdsData.Prefix, new Uri(MdsData.Namespace) },
         { Org.Prefix, new Uri(Org.Namespace) },
         { Schema.Prefix, new Uri(Schema.Namespace) },
         { Skos.Prefix, new Uri(Skos.Namespace) },
