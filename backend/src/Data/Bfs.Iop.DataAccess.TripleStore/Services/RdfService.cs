@@ -21,7 +21,7 @@ internal abstract class RdfService<TResource> where TResource : MainResource
                 : CreationType.Manual;
 
             resource.CreatedAt = DateTime.UtcNow;
-            resource.CreationType = new UriRef($"{RdfOntology.Mds.Namespace}{creationType}");
+            resource.CreationType = new UriRef($"{RdfOntology.MdsData.Namespace}{creationType}");
         }
         else
         {
