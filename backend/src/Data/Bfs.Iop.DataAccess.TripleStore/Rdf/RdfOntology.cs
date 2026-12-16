@@ -1,7 +1,22 @@
-﻿namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
+﻿using Semiodesk.Trinity;
+
+namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
 internal static class RdfOntology
 {
+    public static NamespaceMap NamespaceMapper => new()
+    {
+        { Adms.Prefix, new Uri(Adms.Namespace) },
+        { Dcat.Prefix, new Uri(Dcat.Namespace) },
+        { Dct.Prefix, new Uri(Dct.Namespace) },
+        { Foaf.Prefix, new Uri(Foaf.Namespace) },
+        { Mds.Prefix, new Uri(Mds.Namespace) },
+        { Org.Prefix, new Uri(Org.Namespace) },
+        { Schema.Prefix, new Uri(Schema.Namespace) },
+        { Skos.Prefix, new Uri(Skos.Namespace) },
+        { VCard.Prefix, new Uri(VCard.Namespace) }
+    };
+
     public static class Adms
     {
         public const string Prefix = "adms";
@@ -43,10 +58,18 @@ internal static class RdfOntology
     public static class Mds
     {
         public const string Prefix = "mds";
-        public const string Namespace = "https://register.ld.admin.ch/mds/ns#";
+        public const string Namespace = "https://schema.ld.admin.ch/mds/";
 
+        public const string ConceptId = $"{Namespace}conceptId";
         public const string CreationType = $"{Namespace}creationType";
         public const string SpatialCH = $"{Namespace}spatialCH";
+        public const string VocabularyIdentifier = $"{Namespace}vocabularyIdentifier";
+    }
+
+    public static class MdsData
+    {
+        public const string Prefix = "mdsdata";
+        public const string Namespace = "https://register.ld.admin.ch/mds/";
     }
 
     public static class Org
