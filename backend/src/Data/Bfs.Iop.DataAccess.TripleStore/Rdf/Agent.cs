@@ -2,7 +2,7 @@ using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfNamespace}{RdfResourceName}")]
+[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
 internal partial class Agent : MainResource
 {
     public const string RdfNamespace = RdfOntology.MdsData.Namespace;

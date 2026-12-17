@@ -211,7 +211,7 @@ internal sealed class AgentsImporter : IAgentsImporter
         agent.ModifiedAt = model.System.ModifiedAt?.UtcDateTime;
         agent.CreationType = model.System.CreationType is null
             ? null
-            : new UriRef($"{RdfOntology.Mds.Namespace}{model.System.CreationType!}");
+            : new UriRef($"{RdfOntology.MdsData.Namespace}{model.System.CreationType!}");
     }
 
     private UriRef GetCodeListEntryUri<T>(string value) where T : IdentifiedVocabularyBase, new()
