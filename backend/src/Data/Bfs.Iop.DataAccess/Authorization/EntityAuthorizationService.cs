@@ -19,14 +19,14 @@ internal class EntityAuthorizationService : IEntityAuthorizationService
     }
 
     public virtual void EnsureUserCanCreateEntity(
-        string entityPublisherIdentifier,
+        string resourceOwnerIdentifier,
         IEnumerable<BusinessRole> allowedBusinessRolesToCreateEntity)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(entityPublisherIdentifier, nameof(entityPublisherIdentifier));
+        ArgumentException.ThrowIfNullOrWhiteSpace(resourceOwnerIdentifier, nameof(resourceOwnerIdentifier));
 
         EnsureUserHasRoleToCreateEntities(allowedBusinessRolesToCreateEntity);
 
-        EnsureUserBelongsToPublisher(entityPublisherIdentifier);
+        EnsureUserBelongsToPublisher(resourceOwnerIdentifier);
     }
 
     public void EnsureUserHasRoleToUpdateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
@@ -37,7 +37,7 @@ internal class EntityAuthorizationService : IEntityAuthorizationService
     }
 
     public virtual void EnsureUserCanUpdateEntity(
-        object entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
@@ -58,7 +58,7 @@ internal class EntityAuthorizationService : IEntityAuthorizationService
     }
 
     public virtual void EnsureUserCanDeleteEntity(
-        object entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));

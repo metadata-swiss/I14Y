@@ -7,15 +7,15 @@ internal interface IPublishableEntityAuthorizationService : IEntityAuthorization
 {
     IQueryable<T> AppendUserReadAuthorizationCondition<T>(
         IQueryable<T> query,
-        Expression<Func<T, string>> ownerIdentifierSelector) where T : IPublishableResource;
+        Expression<Func<T, string>> ownerIdentifierSelector) where T : IPublishableOwnedResource;
 
-    void EnsureUserCanReadPublishableEntity(IPublishableResource entity);
+    void EnsureUserCanReadPublishableEntity(IPublishableOwnedResource entity);
 
-    void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableResource entity, RegistrationStatus? proposal);
+    void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus? proposal);
 
-    void EnsureRegistrationStatusCanBeUpdated(IPublishableResource entity, RegistrationStatus status);
+    void EnsureRegistrationStatusCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus status);
 
-    void EnsurePublicationLevelProposalCanBeUpdated(IPublishableResource entity, PublicationLevel? proposal);
+    void EnsurePublicationLevelProposalCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel? proposal);
 
-    void EnsurePublicationLevelCanBeUpdated(IPublishableResource entity, PublicationLevel level);
+    void EnsurePublicationLevelCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel level);
 }

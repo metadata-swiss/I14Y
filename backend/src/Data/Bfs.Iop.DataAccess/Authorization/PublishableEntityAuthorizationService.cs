@@ -26,7 +26,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
 
     public IQueryable<T> AppendUserReadAuthorizationCondition<T>(
         IQueryable<T> query,
-        Expression<Func<T, string>> ownerIdentifierSelector) where T : IPublishableResource
+        Expression<Func<T, string>> ownerIdentifierSelector) where T : IPublishableOwnedResource
     {
         ArgumentNullException.ThrowIfNull(query, nameof(query));
         ArgumentNullException.ThrowIfNull(ownerIdentifierSelector, nameof(ownerIdentifierSelector));
@@ -49,7 +49,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         };
     }
 
-    public void EnsureUserCanReadPublishableEntity(IPublishableResource entity)
+    public void EnsureUserCanReadPublishableEntity(IPublishableOwnedResource entity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
 
@@ -69,18 +69,18 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         EnsureUserBelongsToPublisher(entity.OwnerIdentifier);
     }
 
-    public override void EnsureUserCanUpdateEntity(object entity, IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
+    public override void EnsureUserCanUpdateEntity(IAuthorizableResource entity, IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
     {
         base.EnsureUserCanUpdateEntity(entity, allowedBusinessRolesToUpdateEntity);
 
-        EnsureAuthorizedUserCanUpdateEntity((IPublishableResource)entity);
+        EnsureAuthorizedUserCanUpdateEntity((IPublishableOwnedResource)entity);
     }
 
-    public override void EnsureUserCanDeleteEntity(object entity, IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity)
+    public override void EnsureUserCanDeleteEntity(IAuthorizableResource entity, IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity)
     {
         base.EnsureUserCanDeleteEntity(entity, allowedBusinessRolesToDeleteEntity);
 
-        var publishableEntity = (IPublishableResource)entity;
+        var publishableEntity = (IPublishableOwnedResource)entity;
 
         EnsureAuthorizedUserCanUpdateEntity(publishableEntity);
 
@@ -92,7 +92,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableResource entity, RegistrationStatus? proposal)
+    public void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus? proposal)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
         proposal?.EnsureValueIsValid();
@@ -133,7 +133,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsureRegistrationStatusCanBeUpdated(IPublishableResource entity, RegistrationStatus status)
+    public void EnsureRegistrationStatusCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus status)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
         status.EnsureValueIsValid();
@@ -157,7 +157,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsurePublicationLevelProposalCanBeUpdated(IPublishableResource entity, PublicationLevel? proposal)
+    public void EnsurePublicationLevelProposalCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel? proposal)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
         proposal?.EnsureValueIsValid();
@@ -198,7 +198,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsurePublicationLevelCanBeUpdated(IPublishableResource entity, PublicationLevel level)
+    public void EnsurePublicationLevelCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel level)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
         level.EnsureValueIsValid();
@@ -222,11 +222,11 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    private void EnsureAuthorizedUserCanUpdateEntity(IPublishableResource entity)
+    private void EnsureAuthorizedUserCanUpdateEntity(IPublishableOwnedResource entity)
     {
-        var entityPublisherIdentifier = entity.OwnerIdentifier;
+        var resourceOwnerIdentifier = entity.OwnerIdentifier;
 
-        EnsureUserBelongsToPublisher(entityPublisherIdentifier);
+        EnsureUserBelongsToPublisher(resourceOwnerIdentifier);
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
@@ -236,7 +236,7 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    private static void EnsureAuthorizedSubmitterCanUpdateDeletePublishableEntity(IPublishableResource entity)
+    private static void EnsureAuthorizedSubmitterCanUpdateDeletePublishableEntity(IPublishableOwnedResource entity)
     {
         var isEntityEditable = entity.RegistrationStatus is RegistrationStatus.Incomplete or RegistrationStatus.Candidate;
 
@@ -288,6 +288,6 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
 
     private static BinaryExpression CreatePublicationLevelEqualsExpression(ParameterExpression parameter, PublicationLevel level) =>
         Expression.Equal(
-            Expression.Property(parameter, nameof(IPublishableResource.PublicationLevel)),
+            Expression.Property(parameter, nameof(IPublishableOwnedResource.PublicationLevel)),
             Expression.Constant(level));
 }

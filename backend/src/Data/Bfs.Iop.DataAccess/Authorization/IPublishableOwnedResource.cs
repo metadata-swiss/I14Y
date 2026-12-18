@@ -5,7 +5,7 @@ namespace Bfs.Iop.DataAccess.Authorization;
 /// <summary>
 /// Owned resource that has a publication level and a registration status.
 /// </summary>
-internal interface IPublishableResource : IOwnedResource
+internal interface IPublishableOwnedResource : IOwnedResource
 {
     PublicationLevel PublicationLevel { get; }
 

@@ -1,9 +1,9 @@
 namespace Bfs.Iop.DataAccess.Authorization;
 
 /// <summary>
-/// Resource that is owned by a Publisher (Agent).
+/// Resource that is owned by a organization.
 /// </summary>
-internal interface IOwnedResource
+internal interface IOwnedResource : IAuthorizableResource
 {
     string OwnerIdentifier { get; }
 }

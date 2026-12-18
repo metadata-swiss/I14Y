@@ -3,7 +3,7 @@ using Bfs.Iop.DataAccess.Authorization;
 
 namespace Bfs.Iop.DataAccess.Relational.Entities;
 
-internal abstract class PublishableEntityBase : EntityBase, IMainEntity, IOwnedEntity, IPublishableResource
+internal abstract class PublishableEntityBase : EntityBase, IMainEntity, IOwnedEntity, IPublishableOwnedResource
 {
     public PublicationLevel PublicationLevel { get; set; } = PublicationLevel.Internal;
 

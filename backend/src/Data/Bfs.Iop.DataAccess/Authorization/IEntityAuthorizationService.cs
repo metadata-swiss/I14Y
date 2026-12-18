@@ -7,18 +7,18 @@ internal interface IEntityAuthorizationService
     void EnsureUserHasRoleToCreateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToCreateEntity);
 
     void EnsureUserCanCreateEntity(
-        string entityPublisherIdentifier,
+        string resourceOwnerIdentifier,
         IEnumerable<BusinessRole> allowedBusinessRolesToCreateEntity);
 
     void EnsureUserHasRoleToUpdateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserCanUpdateEntity(
-        object entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserHasRoleToDeleteEntities(IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 
     void EnsureUserCanDeleteEntity(
-        object entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 }

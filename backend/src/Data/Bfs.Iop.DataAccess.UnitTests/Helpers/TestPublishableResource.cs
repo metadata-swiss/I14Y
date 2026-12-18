@@ -3,7 +3,7 @@ using Bfs.Iop.DataAccess.Authorization;
 
 namespace Bfs.Iop.DataAccess.UnitTests.Helpers;
 
-internal sealed class TestPublishableResource : IPublishableResource
+internal sealed class TestPublishableResource : IPublishableOwnedResource
 {
     public const string DefaultOwnerIdentifier = "test_agency";
 

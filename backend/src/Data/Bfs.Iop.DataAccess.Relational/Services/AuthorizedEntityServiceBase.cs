@@ -155,8 +155,8 @@ internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityServic
     protected virtual void EnsureUserCanCreateEntities() =>
         _entityAuthorizationService.EnsureUserHasRoleToCreateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
 
-    protected virtual void EnsureUserCanCreateEntity(string entityPublisherIdentifier) =>
-        _entityAuthorizationService.EnsureUserCanCreateEntity(entityPublisherIdentifier, AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanCreateEntity(string resourceOwnerIdentifier) =>
+        _entityAuthorizationService.EnsureUserCanCreateEntity(resourceOwnerIdentifier, AllowedBusinessRolesToCreateUpdateDeleteEntity);
 
     protected virtual void EnsureUserCanUpdateEntities() =>
         _entityAuthorizationService.EnsureUserHasRoleToUpdateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
