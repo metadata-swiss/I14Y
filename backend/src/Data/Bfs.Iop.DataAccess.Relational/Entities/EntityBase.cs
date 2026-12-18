@@ -1,8 +1,9 @@
 ﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Authorization;
 
 namespace Bfs.Iop.DataAccess.Relational.Entities;
 
-public abstract class EntityBase
+public abstract class EntityBase : IAuthorizableResource
 {
     public DateTimeOffset CreatedAt { get; set; }
 

@@ -1,7 +1,7 @@
-﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Authorization;
+using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Services;
@@ -155,8 +155,8 @@ internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityServic
     protected virtual void EnsureUserCanCreateEntities() =>
         _entityAuthorizationService.EnsureUserHasRoleToCreateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
 
-    protected virtual void EnsureUserCanCreateEntity(string entityPublisherIdentifier) =>
-        _entityAuthorizationService.EnsureUserCanCreateEntity(entityPublisherIdentifier, AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanCreateEntity(string resourceOwnerIdentifier) =>
+        _entityAuthorizationService.EnsureUserCanCreateEntity(resourceOwnerIdentifier, AllowedBusinessRolesToCreateUpdateDeleteEntity);
 
     protected virtual void EnsureUserCanUpdateEntities() =>
         _entityAuthorizationService.EnsureUserHasRoleToUpdateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);

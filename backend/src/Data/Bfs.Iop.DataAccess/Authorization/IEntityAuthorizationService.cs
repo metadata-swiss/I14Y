@@ -1,25 +1,24 @@
-﻿using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.Infrastructure.Security;
 
-namespace Bfs.Iop.DataAccess.Relational.Authorization;
+namespace Bfs.Iop.DataAccess.Authorization;
 
 internal interface IEntityAuthorizationService
 {
     void EnsureUserHasRoleToCreateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToCreateEntity);
 
     void EnsureUserCanCreateEntity(
-        string entityPublisherIdentifier,
+        string resourceOwnerIdentifier,
         IEnumerable<BusinessRole> allowedBusinessRolesToCreateEntity);
 
     void EnsureUserHasRoleToUpdateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserCanUpdateEntity(
-        EntityBase entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserHasRoleToDeleteEntities(IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 
     void EnsureUserCanDeleteEntity(
-        EntityBase entity,
+        IAuthorizableResource entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 }

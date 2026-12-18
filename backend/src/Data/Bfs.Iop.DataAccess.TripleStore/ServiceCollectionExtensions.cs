@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Semiodesk.Trinity;
 using Semiodesk.Trinity.Store.Fuseki;
 
-namespace Bfs.Iop.DataAccess.TripleStore.Extensions;
+namespace Bfs.Iop.DataAccess.TripleStore;
 
 public static class ServiceCollectionExtensions
 {
@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped(_ => StoreFactory.CreateStore(connectionString));
 
+        services.AddAuthorizationServices();
         services.AddRdfServices();
 
         return services;

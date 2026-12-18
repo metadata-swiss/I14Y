@@ -1,16 +1,15 @@
-﻿using AwesomeAssertions;
+using AwesomeAssertions;
 using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Authorization;
-using Bfs.Iop.DataAccess.Relational.Authorization;
-using Bfs.Iop.DataAccess.Relational.UnitTests.Helpers;
+using Bfs.Iop.DataAccess.UnitTests.Helpers;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Helpers;
 using Bfs.Iop.Infrastructure.Security.Services;
 using NSubstitute;
 using System.Security.Claims;
 
-namespace Bfs.Iop.DataAccess.Relational.UnitTests.Authorization;
+namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 
 [TestFixture(TestOf = typeof(PublishableEntityAuthorizationService))]
 internal sealed class PublishableEntityAuthorizationServiceTests
@@ -24,34 +23,29 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         ];
 
     [TestCaseSource(nameof(GetReadAuthorizationTests))]
-    public void Given_user_role_and_entity_with_level_When_AppendUserReadAuthorizationConditionToDatabaseQuery_Then_expected(
+    public void Given_user_role_and_entity_with_level_When_AppendUserReadAuthorizationCondition_Then_expected(
         string userBusinessRole,
         bool userBelongsToEntityAgency,
         PublicationLevel entityLevel,
         bool isAuthorized)
     {
         // Arrange
-        var entity = EntitiesHelper.IopConcept;
-        entity.PublicationLevel = entityLevel;
+        var entity = new TestPublishableResource { PublicationLevel = entityLevel };
 
         var userAgency = userBelongsToEntityAgency
-            ? EntitiesHelper.Agent.Identifier
+            ? entity.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
-{
+        {
             new(IopClaimsHelper.ClaimTypes.RoleClaimType, userBusinessRole),
             new(IopClaimsHelper.ClaimTypes.AgenciesClaimType, userAgency)
-};
+        };
         var userContextService = TestHelper.CreateFakeUserContextService(claims);
         var subject = CreateFakeService(userContextService);
 
-        using var dbContext = TestHelper.CreateFakeIopDbContext(userContextService);
-        dbContext.IopConcepts.Add(entity);
-        dbContext.SaveChanges();
-
-        var query = dbContext.IopConcepts.AsQueryable();
-        query = subject.AppendUserReadAuthorizationConditionToDatabaseQuery(query);
+        var query = new[] { entity }.AsQueryable();
+        query = subject.AppendUserReadAuthorizationCondition(query, x => x.OwnerIdentifier);
 
         // Act
         var result = query.Count();
@@ -65,8 +59,6 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         {
             result.Should().Be(0);
         }
-
-        dbContext.Database.EnsureDeleted();
     }
 
     [TestCaseSource(nameof(GetReadAuthorizationTests))]
@@ -77,13 +69,12 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = EntitiesHelper.IopConcept;
-        entity.Tenant = EntitiesHelper.Agent;
+        var entity = new TestPublishableResource();
 
         entity.PublicationLevel = entityPublicationLevel;
 
         var userAgency = userBelongsToEntityAgency
-            ? EntitiesHelper.Agent.Identifier
+            ? entity.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
@@ -126,11 +117,10 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = EntitiesHelper.IopConcept;
-        entity.Tenant = EntitiesHelper.Agent;
+        var entity = new TestPublishableResource();
 
         var userAgency = userBelongsToEntityAgency
-            ? EntitiesHelper.Agent.Identifier
+            ? entity.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
@@ -142,7 +132,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         var subject = CreateFakeService(userContextService);
 
         // Act
-        var action = () => subject.EnsureUserCanCreateEntity(entity.Tenant.Identifier, _allowedBusinessRoles);
+        var action = () => subject.EnsureUserCanCreateEntity(entity.OwnerIdentifier, _allowedBusinessRoles);
 
         // Assert
         if (isAuthorized)
@@ -178,13 +168,12 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = EntitiesHelper.IopConcept;
-        entity.Tenant = EntitiesHelper.Agent;
+        var entity = new TestPublishableResource();
         entity.PublicationLevel = entityLevel;
         entity.RegistrationStatus = entityStatus;
 
         var userAgency = userBelongsToEntityAgency
-            ? EntitiesHelper.Agent.Identifier
+            ? entity.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
@@ -234,13 +223,12 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = EntitiesHelper.IopConcept;
-        entity.Tenant = EntitiesHelper.Agent;
+        var entity = new TestPublishableResource();
         entity.PublicationLevel = entityLevel;
         entity.RegistrationStatus = entityStatus;
 
         var userAgency = userBelongsToEntityAgency
-            ? EntitiesHelper.Agent.Identifier
+            ? entity.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]

@@ -1,4 +1,4 @@
-﻿using AwesomeAssertions;
+using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Bfs.Iop.Common.Options;
 using Bfs.Iop.Core.UnitTests.Helpers;
@@ -6,7 +6,6 @@ using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Authorization;
 using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.DataAccess.Relational.Services;
 using Bfs.Iop.DataAccess.Relational.Tools;

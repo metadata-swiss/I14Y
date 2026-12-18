@@ -1,8 +1,7 @@
-﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Authorization;
 using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.DataAccess.Relational.Tools;
 using Bfs.Iop.Infrastructure.Security.Services;
@@ -236,7 +235,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedEntityServic
     }
 
     protected void AppendUserReadAuthorizationConditionToDatabaseQuery(ref IQueryable<T> query) => 
-        query = _publishableEntityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(query);
+        query = _publishableEntityAuthorizationService.AppendUserReadAuthorizationCondition(query, x => x.Tenant.Identifier);
 
     protected static void EnsureFirstIdentifierIsUnchanged(
         string? existingFirst,
