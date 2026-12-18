@@ -1,7 +1,6 @@
-﻿using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.Infrastructure.Security;
 
-namespace Bfs.Iop.DataAccess.Relational.Authorization;
+namespace Bfs.Iop.DataAccess.Authorization;
 
 internal interface IEntityAuthorizationService
 {
@@ -14,12 +13,12 @@ internal interface IEntityAuthorizationService
     void EnsureUserHasRoleToUpdateEntities(IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserCanUpdateEntity(
-        EntityBase entity,
+        object entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity);
 
     void EnsureUserHasRoleToDeleteEntities(IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 
     void EnsureUserCanDeleteEntity(
-        EntityBase entity,
+        object entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity);
 }

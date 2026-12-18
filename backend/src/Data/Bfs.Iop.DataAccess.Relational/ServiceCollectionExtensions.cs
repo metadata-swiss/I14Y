@@ -1,7 +1,6 @@
-﻿using Bfs.Iop.Core.Validation.Services;
+using Bfs.Iop.Core.Validation.Services;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Authorization;
 using Bfs.Iop.DataAccess.Relational.Services;
 using Bfs.Iop.DataAccess.Relational.Tools;
 using Bfs.Iop.DataAccess.Relational.Validation.Services;

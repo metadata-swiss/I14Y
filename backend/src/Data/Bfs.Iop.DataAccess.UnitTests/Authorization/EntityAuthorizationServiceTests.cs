@@ -1,12 +1,12 @@
-﻿using AwesomeAssertions;
+using AwesomeAssertions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
-using Bfs.Iop.DataAccess.Relational.Authorization;
-using Bfs.Iop.DataAccess.Relational.UnitTests.Helpers;
+using Bfs.Iop.DataAccess.Authorization;
+using Bfs.Iop.DataAccess.UnitTests.Helpers;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Helpers;
 using System.Security.Claims;
 
-namespace Bfs.Iop.DataAccess.Relational.UnitTests.Authorization;
+namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 
 [TestFixture(TestOf = typeof(EntityAuthorizationService))]
 internal sealed class EntityAuthorizationServiceTests

@@ -1,5 +1,5 @@
-﻿using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Relational.Authorization;
+using Bfs.Iop.DataAccess.Contracts;
+using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Relational.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,7 +27,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedDatasets = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.Datasets);
+        var authorizedDatasets = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.Datasets, x => x.Tenant.Identifier);
 
         var counts = await(
             from relation in _dbContext.DataServiceDatasetRelations
@@ -52,7 +52,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedDataServices = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.DataServices);
+        var authorizedDataServices = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.DataServices, x => x.Tenant.Identifier);
 
         var counts = await (
             from relation in _dbContext.DataServiceDatasetRelations
@@ -76,7 +76,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedPublicServices = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.PublicServices);
+        var authorizedPublicServices = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.PublicServices, x => x.Tenant.Identifier);
 
         var linkedToCounts = await (
             from relation in _dbContext.PublicServicesRelations
@@ -100,7 +100,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedPublicServices = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.PublicServices);
+        var authorizedPublicServices = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.PublicServices, x => x.Tenant.Identifier);
 
         var requiresCounts = await (
             from requires in _dbContext.Set<PublicServiceRequires>()
@@ -124,7 +124,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedDatasets = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.Datasets);
+        var authorizedDatasets = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.Datasets, x => x.Tenant.Identifier);
 
         var counts = await (
             from relation in _dbContext.PublicServiceDescribedAtDatasetRelations
@@ -168,7 +168,7 @@ internal sealed class ResourceRelationsService : IResourceRelationsService
             return new Dictionary<Guid, int>().AsReadOnly();
         }
 
-        var authorizedMappingTables = _entityAuthorizationService.AppendUserReadAuthorizationConditionToDatabaseQuery(_dbContext.MappingTables);
+        var authorizedMappingTables = _entityAuthorizationService.AppendUserReadAuthorizationCondition(_dbContext.MappingTables, x => x.Tenant.Identifier);
 
         var allIris = conceptsIrisAndIds.Keys.ToList();
 

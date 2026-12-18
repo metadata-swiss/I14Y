@@ -11887,63 +11887,6 @@
         }
       }
     },
-    "/api/Debug/agents/to-triple-store/{id}": {
-      "post": {
-        "tags": [
-          "Debug"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": { }
-              },
-              "application/json": {
-                "schema": { }
-              },
-              "text/json": {
-                "schema": { }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Debug/agents/to-triple-store": {
-      "post": {
-        "tags": [
-          "Debug"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": { }
-              },
-              "application/json": {
-                "schema": { }
-              },
-              "text/json": {
-                "schema": { }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/FilterConfigurations/{id}": {
       "get": {
         "tags": [
@@ -18150,6 +18093,103 @@
         }
       }
     },
+    "/api/TripleStore/agents/to-triple-store/{id}": {
+      "post": {
+        "tags": [
+          "TripleStore"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/TripleStore/agents/to-triple-store": {
+      "post": {
+        "tags": [
+          "TripleStore"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/TripleStore/agents/ttl/{id}": {
+      "get": {
+        "tags": [
+          "TripleStore"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Users/current": {
       "get": {
         "tags": [
@@ -22896,9 +22936,6 @@
       "name": "DcatCatalogs"
     },
     {
-      "name": "Debug"
-    },
-    {
       "name": "FilterConfigurations"
     },
     {
@@ -22915,6 +22952,9 @@
     },
     {
       "name": "Search"
+    },
+    {
+      "name": "TripleStore"
     },
     {
       "name": "Users"

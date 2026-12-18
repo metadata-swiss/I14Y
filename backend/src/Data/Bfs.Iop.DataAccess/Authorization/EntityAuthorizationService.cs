@@ -1,9 +1,8 @@
-﻿using Bfs.Iop.DataAccess.Abstractions.Exceptions;
-using Bfs.Iop.DataAccess.Relational.Entities;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Services;
 
-namespace Bfs.Iop.DataAccess.Relational.Authorization;
+namespace Bfs.Iop.DataAccess.Authorization;
 
 internal class EntityAuthorizationService : IEntityAuthorizationService
 {
@@ -38,16 +37,16 @@ internal class EntityAuthorizationService : IEntityAuthorizationService
     }
 
     public virtual void EnsureUserCanUpdateEntity(
-        EntityBase entity,
+        object entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
 
         EnsureUserHasRoleToUpdateEntities(allowedBusinessRolesToUpdateEntity);
 
-        if (entity is IOwnedEntity ownedEntity)
+        if (entity is IOwnedResource ownedResource)
         {
-            EnsureUserBelongsToPublisher(ownedEntity.Tenant.Identifier);
+            EnsureUserBelongsToPublisher(ownedResource.OwnerIdentifier);
         }
     }
 
@@ -59,16 +58,16 @@ internal class EntityAuthorizationService : IEntityAuthorizationService
     }
 
     public virtual void EnsureUserCanDeleteEntity(
-        EntityBase entity,
+        object entity,
         IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
 
         EnsureUserHasRoleToDeleteEntities(allowedBusinessRolesToDeleteEntity);
 
-        if (entity is IOwnedEntity ownedEntity)
+        if (entity is IOwnedResource ownedResource)
         {
-            EnsureUserBelongsToPublisher(ownedEntity.Tenant.Identifier);
+            EnsureUserBelongsToPublisher(ownedResource.OwnerIdentifier);
         }
     }
 
