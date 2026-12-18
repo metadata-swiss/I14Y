@@ -224,7 +224,33 @@ For AI-generated Pull Requests, pay particular attention to scope creep, unneces
 
 Do not recommend expanding the scope of a Pull Request unless the current implementation has a concrete correctness, security, performance, type-safety, or maintainability problem.
 
-## 11. Final Review Question
+## 11. Dependency Security Fixes (npm)
+
+When fixing `npm audit` or Dependabot findings in `frontend/admin-ui` or `frontend/public-ui`, keep every package on its current major version unless a major upgrade is explicitly requested.
+
+* Never run `npm audit fix --force`. It upgrades major versions, for example Angular 21 to 22.
+* Do not follow the `fixAvailable` suggestion of `npm audit` when it is marked `isSemVerMajor`.
+* Keep all `@angular/*` packages on the same major version. Framework packages (`@angular/core`, `@angular/compiler`, ...) must share one exact version because they declare each other as exact peers; tooling packages (`@angular/build`, `@angular/cli`, `@angular-devkit/*`, `@schematics/angular`) share their own version.
+
+Fix findings in this order:
+
+1. Trace each finding to the vulnerable root package and the package that pulls it in (`npm ls <package> --all`).
+2. Upgrade the direct dependency to the latest patch or minor release of its current major version, if that release ships the fixed transitive version.
+3. Only if that is not enough, add an entry to `overrides` in `package.json`:
+   * Use the lowest fixed version, in the same major version as the one being replaced.
+   * When several major versions of a package are in the tree, scope the override per major version (for example `"semver@6"` and `"semver@7"`), so that no consumer is moved to a different major version.
+   * An override that changes the major version of a package beyond the range its consumers declare is a breaking change. Prefer a version the next Angular major already ships, and verify it in the code path that actually uses it.
+4. If no compatible fix exists, leave the finding open and document it in the Pull Request: severity, which package uses it, whether the vulnerable code runs at build time, in the CLI or in the browser bundle, and why it is not fixed.
+
+Before opening the Pull Request, run in each changed application:
+
+* `npm ci`, then `npm audit` (CI fails on `critical`).
+* `npm run build-prod`.
+* A check of every overridden package in the code that consumes it, not only `require()`.
+
+Do not mix dependency security fixes with feature changes in the same Pull Request.
+
+## 12. Final Review Question
 
 Before considering a Pull Request acceptable, ask:
 
