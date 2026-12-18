@@ -1,5 +1,4 @@
 using Bfs.Iop.Core.Validation.Services;
-using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.Contracts;
 using Bfs.Iop.DataAccess.Relational.Services;
 using Bfs.Iop.DataAccess.Relational.Tools;
@@ -33,20 +32,19 @@ public static class ServiceCollectionExtensions
         services.Add(new ServiceDescriptor(typeof(IIopDatabaseMigrator), typeof(IopDatabaseMigrator), serviceLifetime));
         services.AddTransient<DbContext>(sp => sp.GetRequiredService<IopDbContext>());
 
+        // Authorization services
+        services.AddAuthorizationServices();
+
         // Data services
         services
-           .AddScoped<IRegistrationStatusPolicyService, RegistrationStatusPolicyService>()
-           .AddScoped<IPublicationLevelPolicyService, PublicationLevelPolicyService>()
            .AddScoped<IAgentsService, AgentsService>()
            .AddScoped<IDatasetsService, DatasetsService>()
            .AddScoped<IDataServicesService, DataServicesService>()
            .AddScoped<IDcatCatalogsService, DcatCatalogsService>()
-           .AddScoped<IEntityAuthorizationService, EntityAuthorizationService>()
            .AddScoped<IIopConceptsService, IopConceptsService>()
            .AddScoped<IIopPersonsService, IopPersonsService>()
            .AddScoped<IMappingTablesService, MappingTablesService>()
            .AddScoped<IPublicServicesService, PublicServicesService>()
-           .AddScoped<IPublishableEntityAuthorizationService, PublishableEntityAuthorizationService>()
            .AddScoped<IResourceRelationsService, ResourceRelationsService>()
            .AddScoped<ISearchIndexProviderService, SearchIndexProviderService>()
            .AddScoped<IUnrestrictedReaderService, UnrestrictedReaderService>()
