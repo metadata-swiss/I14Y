@@ -4,5 +4,4 @@ namespace Bfs.Iop.DataAccess.Authorization;
 /// Resource on which the user authorization can be checked.
 /// </summary>
 internal interface IAuthorizableResource
-{
-}
+{ }
