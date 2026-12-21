@@ -10,8 +10,8 @@ namespace Bfs.Iop.DataAccess.TripleStore.Services;
 internal abstract class RdfService<TResource> : AuthorizedResourceServiceBase<TResource> where TResource : MainResource
 {
     protected RdfService(
-        IEntityAuthorizationService entityAuthorizationService,
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IResourceAuthorizationService resourceAuthorizationService,
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     { }
 
     protected virtual void CommitResource(TResource resource)

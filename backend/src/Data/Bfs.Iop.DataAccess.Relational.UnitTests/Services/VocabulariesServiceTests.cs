@@ -17,14 +17,14 @@ namespace Bfs.Iop.DataAccess.Relational.UnitTests.Services;
 internal sealed class  VocabulariesServiceTests
 {
     private IopDbContext _dbContext = null!;
-    private IEntityAuthorizationService _entityAuthorizationService = null!;
+    private IResourceAuthorizationService _resourceAuthorizationService = null!;
     private IUserContextService _userContextService = null!;
 
     [SetUp]
     public void Setup()
     {
         _dbContext = TestHelper.CreateFakeIopDbContext();
-        _entityAuthorizationService = Substitute.For<IEntityAuthorizationService>();
+        _resourceAuthorizationService = Substitute.For<IResourceAuthorizationService>();
         _userContextService = Substitute.For<IUserContextService>();
     }
 
@@ -41,7 +41,7 @@ internal sealed class  VocabulariesServiceTests
         // Arrange
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            _entityAuthorizationService,
+            _resourceAuthorizationService,
             _userContextService);
 
         var config = EntitiesHelper.VocabularyConfig;
@@ -66,7 +66,7 @@ internal sealed class  VocabulariesServiceTests
         // Arrange
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            _entityAuthorizationService,
+            _resourceAuthorizationService,
             _userContextService);
 
         var nonExistentId = Guid.NewGuid();
@@ -84,7 +84,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var concept = EntitiesHelper.IopConcept;
@@ -128,7 +128,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var configModel = ModelsHelper.VocabularyConfigInputModel with { VocabularyIdentifier = vocabularyIdentifier };
@@ -147,7 +147,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var concept = EntitiesHelper.IopConcept;
@@ -184,7 +184,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var concept = EntitiesHelper.IopConcept;
@@ -226,7 +226,7 @@ internal sealed class  VocabulariesServiceTests
     {
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            _entityAuthorizationService,
+            _resourceAuthorizationService,
             _userContextService);
 
         var first = vocabulariesService.GetAllThemes();
@@ -241,7 +241,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var config = EntitiesHelper.VocabularyConfig;
@@ -264,7 +264,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var concept = EntitiesHelper.IopConcept;
@@ -315,7 +315,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var config = EntitiesHelper.VocabularyConfig;
@@ -339,7 +339,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         const string themeUri = "https://example.org/themes/1";
@@ -382,7 +382,7 @@ internal sealed class  VocabulariesServiceTests
 
         var vocabulariesService = new VocabulariesService(
             _dbContext,
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService);
 
         var nonExistentId = Guid.NewGuid();

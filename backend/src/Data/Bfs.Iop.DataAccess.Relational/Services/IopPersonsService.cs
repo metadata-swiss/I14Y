@@ -15,13 +15,13 @@ internal sealed class IopPersonsService : AuthorizedResourceServiceBase<IopPerso
 {
     private readonly IopDbContext _dbContext;
 
-    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity => 
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource => 
         [BusinessRole.InteroperabilityService];
 
     public IopPersonsService(
         IopDbContext dbContext,
-        IEntityAuthorizationService entityAuthorizationService, 
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IResourceAuthorizationService resourceAuthorizationService, 
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     {
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
@@ -101,7 +101,7 @@ internal sealed class IopPersonsService : AuthorizedResourceServiceBase<IopPerso
     {
         ArgumentNullException.ThrowIfNull(iopPersonModel, nameof(iopPersonModel));
 
-        EnsureUserCanCreateEntities();
+        EnsureUserCanCreateResources();
 
         var exists = await _dbContext.IopPersons.AnyAsync(p => p.Email.ToLower() == iopPersonModel.Email.ToLower(), cancellationToken);
 
@@ -163,7 +163,7 @@ internal sealed class IopPersonsService : AuthorizedResourceServiceBase<IopPerso
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    protected override Task<IopPerson> GetEnsuredEntityForAuthorization(
+    protected override Task<IopPerson> GetEnsuredResourceForAuthorization(
         Guid id,
         CancellationToken cancellationToken = default) =>
         GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);

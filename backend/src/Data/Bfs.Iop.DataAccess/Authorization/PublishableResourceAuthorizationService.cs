@@ -7,12 +7,12 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Authorization;
 
-internal sealed class PublishableEntityAuthorizationService : EntityAuthorizationService, IPublishableEntityAuthorizationService
+internal sealed class PublishableResourceAuthorizationService : ResourceAuthorizationService, IPublishableResourceAuthorizationService
 {
     private readonly IPublicationLevelPolicyService _publicationLevelPolicyService;
     private readonly IRegistrationStatusPolicyService _registrationStatusPolicyService;
 
-    public PublishableEntityAuthorizationService(
+    public PublishableResourceAuthorizationService(
         IUserContextService userContextService,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService) : base(userContextService)
@@ -49,13 +49,13 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         };
     }
 
-    public void EnsureUserCanReadPublishableEntity(IPublishableOwnedResource entity)
+    public void EnsureUserCanReadPublishableResource(IPublishableOwnedResource resource)
     {
-        ArgumentNullException.ThrowIfNull(entity, nameof(entity));
+        ArgumentNullException.ThrowIfNull(resource, nameof(resource));
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
-        if (entity.PublicationLevel is PublicationLevel.Public ||
+        if (resource.PublicationLevel is PublicationLevel.Public ||
             userBusinessRole is BusinessRole.InteroperabilityService or BusinessRole.SwissDataSteward)
         {
             return;
@@ -66,25 +66,25 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
             throw new UnauthorizedException($"No authorization to read the resource.");
         }
 
-        EnsureUserBelongsToPublisher(entity.OwnerIdentifier);
+        EnsureUserBelongsToOwner(resource.OwnerIdentifier);
     }
 
-    public override void EnsureUserCanUpdateEntity(IAuthorizableResource entity, IEnumerable<BusinessRole> allowedBusinessRolesToUpdateEntity)
+    public override void EnsureUserCanUpdateResource(IAuthorizableResource resource, IEnumerable<BusinessRole> allowedBusinessRolesToUpdateResource)
     {
-        base.EnsureUserCanUpdateEntity(entity, allowedBusinessRolesToUpdateEntity);
+        base.EnsureUserCanUpdateResource(resource, allowedBusinessRolesToUpdateResource);
 
-        EnsureAuthorizedUserCanUpdateEntity((IPublishableOwnedResource)entity);
+        EnsureAuthorizedUserCanUpdateResource((IPublishableOwnedResource)resource);
     }
 
-    public override void EnsureUserCanDeleteEntity(IAuthorizableResource entity, IEnumerable<BusinessRole> allowedBusinessRolesToDeleteEntity)
+    public override void EnsureUserCanDeleteResource(IAuthorizableResource resource, IEnumerable<BusinessRole> allowedBusinessRolesToDeleteResource)
     {
-        base.EnsureUserCanDeleteEntity(entity, allowedBusinessRolesToDeleteEntity);
+        base.EnsureUserCanDeleteResource(resource, allowedBusinessRolesToDeleteResource);
 
-        var publishableEntity = (IPublishableOwnedResource)entity;
+        var publishableResource = (IPublishableOwnedResource)resource;
 
-        EnsureAuthorizedUserCanUpdateEntity(publishableEntity);
+        EnsureAuthorizedUserCanUpdateResource(publishableResource);
 
-        if (publishableEntity.PublicationLevel is not PublicationLevel.Internal)
+        if (publishableResource.PublicationLevel is not PublicationLevel.Internal)
         {
             throw new MethodNotAllowedException(
                 $"The resource cannot be deleted. " +
@@ -92,30 +92,30 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus? proposal)
+    public void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableOwnedResource resource, RegistrationStatus? proposal)
     {
-        ArgumentNullException.ThrowIfNull(entity, nameof(entity));
+        ArgumentNullException.ThrowIfNull(resource, nameof(resource));
         proposal?.EnsureValueIsValid();
 
-        if (entity.RegistrationStatusProposal == proposal)
+        if (resource.RegistrationStatusProposal == proposal)
         {
             throw new MethodNotAllowedException(proposal is null
                 ? "The resource has no registration status proposal to revert."
                 : $"The resource already has its registration status proposal set to '{proposal}'.");
         }
 
-        if (entity.RegistrationStatus == proposal)
+        if (resource.RegistrationStatus == proposal)
         {
             throw new MethodNotAllowedException(
                 $"The resource already has its registration status set to '{proposal}'.");
         }
 
-        var publisherIdentifier = entity.OwnerIdentifier;
+        var ownerIdentifier = resource.OwnerIdentifier;
 
         var allowedProposals = _registrationStatusPolicyService.GetUserAllowedProposals(
-            entity.RegistrationStatus,
-            entity.RegistrationStatusProposal,
-            publisherIdentifier,
+            resource.RegistrationStatus,
+            resource.RegistrationStatusProposal,
+            ownerIdentifier,
             out var canUserRevertProposal);
 
         if (proposal is null && !canUserRevertProposal)
@@ -133,21 +133,21 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsureRegistrationStatusCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus status)
+    public void EnsureRegistrationStatusCanBeUpdated(IPublishableOwnedResource resource, RegistrationStatus status)
     {
-        ArgumentNullException.ThrowIfNull(entity, nameof(entity));
+        ArgumentNullException.ThrowIfNull(resource, nameof(resource));
         status.EnsureValueIsValid();
 
-        if (entity.RegistrationStatus == status)
+        if (resource.RegistrationStatus == status)
         {
             throw new MethodNotAllowedException(
                 $"The resource already has its registration status set to '{status}'.");
         }
 
-        var publisherIdentifier = entity.OwnerIdentifier;
+        var ownerIdentifier = resource.OwnerIdentifier;
 
         var isValidStatus = _registrationStatusPolicyService
-            .GetUserAllowedValidations(entity.RegistrationStatus, entity.PublicationLevel, publisherIdentifier)
+            .GetUserAllowedValidations(resource.RegistrationStatus, resource.PublicationLevel, ownerIdentifier)
             .Contains(status);
 
         if (!isValidStatus)
@@ -157,30 +157,30 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsurePublicationLevelProposalCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel? proposal)
+    public void EnsurePublicationLevelProposalCanBeUpdated(IPublishableOwnedResource resource, PublicationLevel? proposal)
     {
-        ArgumentNullException.ThrowIfNull(entity, nameof(entity));
+        ArgumentNullException.ThrowIfNull(resource, nameof(resource));
         proposal?.EnsureValueIsValid();
 
-        if (entity.PublicationLevelProposal == proposal)
+        if (resource.PublicationLevelProposal == proposal)
         {
             throw new MethodNotAllowedException(proposal is null
                 ? "The resource has no publication level proposal to revert."
                 : $"The resource already has its publication level proposal set to '{proposal}'.");
         }
 
-        if (entity.PublicationLevel == proposal)
+        if (resource.PublicationLevel == proposal)
         {
             throw new MethodNotAllowedException(
                 $"The resource already has its publication level set to '{proposal}'.");
         }
 
-        var publisherIdentifier = entity.OwnerIdentifier;
+        var ownerIdentifier = resource.OwnerIdentifier;
 
         var allowedProposals = _publicationLevelPolicyService.GetUserAllowedProposals(
-            entity.PublicationLevel,
-            entity.PublicationLevelProposal,
-            publisherIdentifier,
+            resource.PublicationLevel,
+            resource.PublicationLevelProposal,
+            ownerIdentifier,
             out var canUserRevertProposal);
 
         var isValidProposal = proposal is null || allowedProposals.Contains(proposal.Value);
@@ -198,21 +198,21 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    public void EnsurePublicationLevelCanBeUpdated(IPublishableOwnedResource entity, PublicationLevel level)
+    public void EnsurePublicationLevelCanBeUpdated(IPublishableOwnedResource resource, PublicationLevel level)
     {
-        ArgumentNullException.ThrowIfNull(entity, nameof(entity));
+        ArgumentNullException.ThrowIfNull(resource, nameof(resource));
         level.EnsureValueIsValid();
 
-        if (entity.PublicationLevel == level)
+        if (resource.PublicationLevel == level)
         {
             throw new MethodNotAllowedException(
                 $"The resource already has its publication level set to '{level}'.");
         }
 
-        var publisherIdentifier = entity.OwnerIdentifier;
+        var ownerIdentifier = resource.OwnerIdentifier;
 
         var isValidLevel = _publicationLevelPolicyService
-            .GetUserAllowedValidations(entity.PublicationLevel, publisherIdentifier)
+            .GetUserAllowedValidations(resource.PublicationLevel, ownerIdentifier)
             .Contains(level);
 
         if (!isValidLevel)
@@ -222,28 +222,28 @@ internal sealed class PublishableEntityAuthorizationService : EntityAuthorizatio
         }
     }
 
-    private void EnsureAuthorizedUserCanUpdateEntity(IPublishableOwnedResource entity)
+    private void EnsureAuthorizedUserCanUpdateResource(IPublishableOwnedResource resource)
     {
-        var resourceOwnerIdentifier = entity.OwnerIdentifier;
+        var resourceOwnerIdentifier = resource.OwnerIdentifier;
 
-        EnsureUserBelongsToPublisher(resourceOwnerIdentifier);
+        EnsureUserBelongsToOwner(resourceOwnerIdentifier);
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
         if (userBusinessRole is BusinessRole.Submitter)
         {
-            EnsureAuthorizedSubmitterCanUpdateDeletePublishableEntity(entity);
+            EnsureAuthorizedSubmitterCanUpdateDeletePublishableResource(resource);
         }
     }
 
-    private static void EnsureAuthorizedSubmitterCanUpdateDeletePublishableEntity(IPublishableOwnedResource entity)
+    private static void EnsureAuthorizedSubmitterCanUpdateDeletePublishableResource(IPublishableOwnedResource resource)
     {
-        var isEntityEditable = entity.RegistrationStatus is RegistrationStatus.Incomplete or RegistrationStatus.Candidate;
+        var isEntityEditable = resource.RegistrationStatus is RegistrationStatus.Incomplete or RegistrationStatus.Candidate;
 
         if (!isEntityEditable)
         {
             throw new ForbiddenException($"No authorization to update or delete the resource " +
-                $"due to its registration status '{entity.RegistrationStatus}'.");
+                $"due to its registration status '{resource.RegistrationStatus}'.");
         }
     }
 

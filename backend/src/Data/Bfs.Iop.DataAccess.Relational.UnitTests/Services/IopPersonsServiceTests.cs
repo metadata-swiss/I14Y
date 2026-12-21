@@ -24,7 +24,7 @@ public class IopPersonsServiceTests
     {
         _dbContext = TestHelper.CreateFakeIopDbContext();
         _userContextService = Substitute.For<IUserContextService>();
-        _iopPersonService = new IopPersonsService(_dbContext, Substitute.For<IEntityAuthorizationService>(), _userContextService);
+        _iopPersonService = new IopPersonsService(_dbContext, Substitute.For<IResourceAuthorizationService>(), _userContextService);
     }
 
     [TearDown]

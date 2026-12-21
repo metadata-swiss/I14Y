@@ -7,10 +7,10 @@ internal interface IPublicationLevelPolicyService
     IEnumerable<PublicationLevel> GetUserAllowedProposals(
         PublicationLevel currentLevel,
         PublicationLevel? currentProposal,
-        string agencyIdentifier,
+        string agentIdentifier,
         out bool canUserRevertProposal);
 
     IEnumerable<PublicationLevel> GetUserAllowedValidations(
         PublicationLevel currentLevel,
-        string agencyIdentifier);
+        string agentIdentifier);
 }

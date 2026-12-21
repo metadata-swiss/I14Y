@@ -29,13 +29,13 @@ internal sealed class VocabulariesService : AuthorizedResourceServiceBase<Vocabu
 
     public VocabulariesService(
         IopDbContext dbContext,
-        IEntityAuthorizationService entityAuthorizationService,
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IResourceAuthorizationService resourceAuthorizationService,
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     {
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
 
-    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =>
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource =>
         [
           BusinessRole.InteroperabilityService
         ];
@@ -145,7 +145,7 @@ internal sealed class VocabulariesService : AuthorizedResourceServiceBase<Vocabu
     {
         ArgumentNullException.ThrowIfNull(model, nameof(model));
 
-        EnsureUserCanCreateEntities();
+        EnsureUserCanCreateResources();
 
         EnsureVocabularyConfigInputModelIsValid(model);
 
@@ -172,7 +172,7 @@ internal sealed class VocabulariesService : AuthorizedResourceServiceBase<Vocabu
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureVocabularyConfigInputModelIsValid(model);
 
@@ -197,7 +197,7 @@ internal sealed class VocabulariesService : AuthorizedResourceServiceBase<Vocabu
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         await EnsureNoStoredThemeIsOrphaned(entity, replacement: null, cancellationToken);
 
@@ -214,7 +214,7 @@ internal sealed class VocabulariesService : AuthorizedResourceServiceBase<Vocabu
         }
     }
 
-    protected override Task<VocabularyConfig> GetEnsuredEntityForAuthorization(
+    protected override Task<VocabularyConfig> GetEnsuredResourceForAuthorization(
         Guid id,
         CancellationToken cancellationToken = default) =>
         GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);

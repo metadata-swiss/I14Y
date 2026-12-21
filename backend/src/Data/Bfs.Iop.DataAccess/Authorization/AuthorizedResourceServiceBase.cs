@@ -8,10 +8,10 @@ namespace Bfs.Iop.DataAccess.Authorization;
 
 internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceService where T : class, IAuthorizableResource
 {
-    protected readonly IEntityAuthorizationService _entityAuthorizationService;
+    protected readonly IResourceAuthorizationService _resourceAuthorizationService;
     protected readonly IUserContextService _userContextService;
 
-    protected virtual IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =>
+    protected virtual IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource =>
         [
         BusinessRole.Submitter,
         BusinessRole.LocalDataSteward,
@@ -20,11 +20,11 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
         ];
 
     protected AuthorizedResourceServiceBase(
-        IEntityAuthorizationService entityAuthorizationService,
+        IResourceAuthorizationService resourceAuthorizationService,
         IUserContextService userContextService)
     {
-        _entityAuthorizationService = entityAuthorizationService ?? 
-            throw new ArgumentNullException(nameof(entityAuthorizationService));
+        _resourceAuthorizationService = resourceAuthorizationService ?? 
+            throw new ArgumentNullException(nameof(resourceAuthorizationService));
 
         _userContextService = userContextService ??
             throw new ArgumentNullException(nameof(userContextService));
@@ -41,7 +41,7 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
 
         try
         {
-            entity = await GetEnsuredEntityForAuthorization(id, cancellationToken);
+            entity = await GetEnsuredResourceForAuthorization(id, cancellationToken);
             readAllowResult = new() 
             {
                 ActionType = AllowActionType.Read,
@@ -66,7 +66,7 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
         {
             try
             {
-                EnsureUserCanUpdateEntity(entity);
+                EnsureUserCanUpdateResource(entity);
                 updateAllowResult = new() 
                 {
                     ActionType = AllowActionType.Edit,
@@ -87,7 +87,7 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
 
             try
             {
-                EnsureUserCanDeleteEntity(entity);
+                EnsureUserCanDeleteResource(entity);
                 deleteAllowResult = new()
                 {
                     ActionType = AllowActionType.Delete,
@@ -127,7 +127,7 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
 
         try
         {
-            EnsureUserCanCreateEntities();
+            EnsureUserCanCreateResources();
 
             allowCreateResult = new()
             {
@@ -150,25 +150,25 @@ internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceSe
         return Task.FromResult(allowCreateResult);
     }
 
-    protected virtual void EnsureUserCanCreateEntities() =>
-        _entityAuthorizationService.EnsureUserHasRoleToCreateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanCreateResources() =>
+        _resourceAuthorizationService.EnsureUserHasRoleToCreateResources(AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected virtual void EnsureUserCanCreateEntity(string resourceOwnerIdentifier) =>
-        _entityAuthorizationService.EnsureUserCanCreateEntity(resourceOwnerIdentifier, AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanCreateResource(string resourceOwnerIdentifier) =>
+        _resourceAuthorizationService.EnsureUserCanCreateResource(resourceOwnerIdentifier, AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected virtual void EnsureUserCanUpdateEntities() =>
-        _entityAuthorizationService.EnsureUserHasRoleToUpdateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanUpdateResources() =>
+        _resourceAuthorizationService.EnsureUserHasRoleToUpdateResources(AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected virtual void EnsureUserCanUpdateEntity(T entity) =>
-        _entityAuthorizationService.EnsureUserCanUpdateEntity(entity, AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanUpdateResource(T resource) =>
+        _resourceAuthorizationService.EnsureUserCanUpdateResource(resource, AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected virtual void EnsureUserCanDeleteEntities() =>
-        _entityAuthorizationService.EnsureUserHasRoleToDeleteEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanDeleteResources() =>
+        _resourceAuthorizationService.EnsureUserHasRoleToDeleteResources(AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected virtual void EnsureUserCanDeleteEntity(T entity) =>
-        _entityAuthorizationService.EnsureUserCanDeleteEntity(entity, AllowedBusinessRolesToCreateUpdateDeleteEntity);
+    protected virtual void EnsureUserCanDeleteResource(T resource) =>
+        _resourceAuthorizationService.EnsureUserCanDeleteResource(resource, AllowedBusinessRolesToCreateUpdateDeleteResource);
 
-    protected abstract Task<T> GetEnsuredEntityForAuthorization(
+    protected abstract Task<T> GetEnsuredResourceForAuthorization(
         Guid id,
         CancellationToken cancellationToken = default);
 }

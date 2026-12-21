@@ -13,8 +13,8 @@ public static class ServiceCollectionExtensions
         // TryAdd is used because both relational and triple store data access call this method.
         services.TryAddScoped<IRegistrationStatusPolicyService, RegistrationStatusPolicyService>();
         services.TryAddScoped<IPublicationLevelPolicyService, PublicationLevelPolicyService>();
-        services.TryAddScoped<IEntityAuthorizationService, EntityAuthorizationService>();
-        services.TryAddScoped<IPublishableEntityAuthorizationService, PublishableEntityAuthorizationService>();
+        services.TryAddScoped<IResourceAuthorizationService, ResourceAuthorizationService>();
+        services.TryAddScoped<IPublishableResourceAuthorizationService, PublishableResourceAuthorizationService>();
 
         return services;
     }

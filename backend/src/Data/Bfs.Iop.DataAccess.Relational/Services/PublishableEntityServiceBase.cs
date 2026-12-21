@@ -17,7 +17,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     private readonly IPublicationLevelPolicyService _publicationLevelPolicyService;
     private readonly IRegistrationStatusPolicyService _registrationStatusPolicyService;
     
-    protected readonly IPublishableEntityAuthorizationService _publishableEntityAuthorizationService;
+    protected readonly IPublishableResourceAuthorizationService _publishableResourceAuthorizationService;
     protected readonly IopDbContext _dbContext;
     protected readonly IIdentifierGenerator _identifierGenerator;
 
@@ -25,7 +25,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
         IopDbContext dbContext,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator,
         IUserContextService userContextService) : base(authorizationService, userContextService)
     {
@@ -37,7 +37,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
         _registrationStatusPolicyService = registrationStatusPolicyService ??
             throw new ArgumentNullException(nameof(registrationStatusPolicyService));
 
-        _publishableEntityAuthorizationService = authorizationService ??
+        _publishableResourceAuthorizationService = authorizationService ??
             throw new ArgumentNullException(nameof(authorizationService));
 
         _identifierGenerator = identifierGenerator ?? throw new ArgumentNullException(nameof(identifierGenerator));
@@ -148,7 +148,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        _publishableEntityAuthorizationService.EnsureRegistrationStatusProposalCanBeUpdated(entity, proposal);
+        _publishableResourceAuthorizationService.EnsureRegistrationStatusProposalCanBeUpdated(entity, proposal);
 
         entity.RegistrationStatusProposal = proposal;
 
@@ -163,7 +163,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        _publishableEntityAuthorizationService.EnsureRegistrationStatusCanBeUpdated(entity, status);
+        _publishableResourceAuthorizationService.EnsureRegistrationStatusCanBeUpdated(entity, status);
 
         entity.RegistrationStatus = status;
         entity.RegistrationStatusProposal = null;
@@ -179,7 +179,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        _publishableEntityAuthorizationService.EnsurePublicationLevelProposalCanBeUpdated(entity, proposal);
+        _publishableResourceAuthorizationService.EnsurePublicationLevelProposalCanBeUpdated(entity, proposal);
 
         entity.PublicationLevelProposal = proposal;
 
@@ -194,7 +194,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        _publishableEntityAuthorizationService.EnsurePublicationLevelCanBeUpdated(entity, level);
+        _publishableResourceAuthorizationService.EnsurePublicationLevelCanBeUpdated(entity, level);
 
         entity.PublicationLevel = level;
         entity.PublicationLevelProposal = null;
@@ -211,7 +211,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
         {
             var entity = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
 
-            EnsureUserCanCreateEntity(entity.Tenant.Identifier);
+            EnsureUserCanCreateResource(entity.Tenant.Identifier);
 
             allowVersion = new()
             {
@@ -235,7 +235,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
     }
 
     protected void AppendUserReadAuthorizationConditionToDatabaseQuery(ref IQueryable<T> query) => 
-        query = _publishableEntityAuthorizationService.AppendUserReadAuthorizationCondition(query, x => x.Tenant.Identifier);
+        query = _publishableResourceAuthorizationService.AppendUserReadAuthorizationCondition(query, x => x.Tenant.Identifier);
 
     protected static void EnsureFirstIdentifierIsUnchanged(
         string? existingFirst,
@@ -259,7 +259,7 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServ
         bool asNoTracking,
         EntityIncludeLevel entityIncludeLevel);
 
-    protected override Task<T> GetEnsuredEntityForAuthorization(
+    protected override Task<T> GetEnsuredResourceForAuthorization(
         Guid id,
         CancellationToken cancellationToken = default) =>
         GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);

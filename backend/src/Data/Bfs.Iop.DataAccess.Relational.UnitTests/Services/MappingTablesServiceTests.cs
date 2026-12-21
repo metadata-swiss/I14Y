@@ -97,7 +97,7 @@ internal sealed class MappingTablesServiceTests
 
         var publicationLevelPolicyService = Substitute.For<IPublicationLevelPolicyService>();
 
-        var publishableEntityAuthorizationService = new PublishableEntityAuthorizationService(
+        var publishableResourceAuthorizationService = new PublishableResourceAuthorizationService(
             userContextService,
             publicationLevelPolicyService,
             registrationStatusPolicyService);
@@ -107,11 +107,11 @@ internal sealed class MappingTablesServiceTests
         var agentsService = new AgentsService(
             dbContext,
             vocabulariesService,
-            publishableEntityAuthorizationService,
+            publishableResourceAuthorizationService,
             userContextService,
             new InlineValidator<AgentInputModel>());
 
-        var personsService = new IopPersonsService(dbContext, publishableEntityAuthorizationService, userContextService);
+        var personsService = new IopPersonsService(dbContext, publishableResourceAuthorizationService, userContextService);
 
         return new MappingTablesService(
             agentsService,
@@ -122,7 +122,7 @@ internal sealed class MappingTablesServiceTests
             dbContext,
             publicationLevelPolicyService,
             registrationStatusPolicyService,
-            publishableEntityAuthorizationService,
+            publishableResourceAuthorizationService,
             Substitute.For<IIdentifierGenerator>(),
             userContextService);
     }

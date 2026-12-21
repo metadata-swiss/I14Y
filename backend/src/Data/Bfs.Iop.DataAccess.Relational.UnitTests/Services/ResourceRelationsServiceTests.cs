@@ -23,7 +23,7 @@ internal class ResourceRelationsServiceTests
 
         // Anonymous user context → read-auth allows only PublicationLevel.Public, so the counts
         // exclude Internal/private referencing entities (the leak the change addresses).
-        var authorizationService = new PublishableEntityAuthorizationService(
+        var authorizationService = new PublishableResourceAuthorizationService(
             TestHelper.CreateFakeUserContextService([]),
             Substitute.For<IPublicationLevelPolicyService>(),
             Substitute.For<IRegistrationStatusPolicyService>());

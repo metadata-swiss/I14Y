@@ -12,14 +12,14 @@ namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 [TestFixture(TestOf = typeof(AuthorizedResourceServiceBase<>))]
 internal sealed class AuthorizedResourceServiceBaseTests
 {
-    private IEntityAuthorizationService _entityAuthorizationService = null!;
+    private IResourceAuthorizationService _resourceAuthorizationService = null!;
     private TestAuthorizedResourceService _subject = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _entityAuthorizationService = Substitute.For<IEntityAuthorizationService>();
-        _subject = new TestAuthorizedResourceService(_entityAuthorizationService, Substitute.For<IUserContextService>());
+        _resourceAuthorizationService = Substitute.For<IResourceAuthorizationService>();
+        _subject = new TestAuthorizedResourceService(_resourceAuthorizationService, Substitute.For<IUserContextService>());
     }
 
     [Test]
@@ -45,8 +45,8 @@ internal sealed class AuthorizedResourceServiceBaseTests
     public async Task Given_update_not_allowed_When_GetUserAllowActionInfo_Then_read_allowed_and_edit_denied()
     {
         // Arrange
-        _entityAuthorizationService
-            .When(x => x.EnsureUserCanUpdateEntity(Arg.Any<IAuthorizableResource>(), Arg.Any<IEnumerable<BusinessRole>>()))
+        _resourceAuthorizationService
+            .When(x => x.EnsureUserCanUpdateResource(Arg.Any<IAuthorizableResource>(), Arg.Any<IEnumerable<BusinessRole>>()))
             .Do(_ => throw new ForbiddenException("forbidden"));
 
         // Act
@@ -106,8 +106,8 @@ internal sealed class AuthorizedResourceServiceBaseTests
     public async Task Given_user_cannot_create_When_GetUserAllowCreateInfo_Then_create_denied_with_message_code()
     {
         // Arrange
-        _entityAuthorizationService
-            .When(x => x.EnsureUserHasRoleToCreateEntities(Arg.Any<IEnumerable<BusinessRole>>()))
+        _resourceAuthorizationService
+            .When(x => x.EnsureUserHasRoleToCreateResources(Arg.Any<IEnumerable<BusinessRole>>()))
             .Do(_ => throw new ForbiddenException("forbidden"));
 
         // Act
@@ -126,15 +126,15 @@ internal sealed class AuthorizedResourceServiceBaseTests
     { }
 
     private sealed class TestAuthorizedResourceService(
-        IEntityAuthorizationService entityAuthorizationService,
+        IResourceAuthorizationService resourceAuthorizationService,
         IUserContextService userContextService)
-        : AuthorizedResourceServiceBase<TestResource>(entityAuthorizationService, userContextService)
+        : AuthorizedResourceServiceBase<TestResource>(resourceAuthorizationService, userContextService)
     {
         public TestResource? EntityToReturn { get; set; } = new();
 
         public CancellationToken ReceivedCancellationToken { get; private set; }
 
-        protected override Task<TestResource> GetEnsuredEntityForAuthorization(
+        protected override Task<TestResource> GetEnsuredResourceForAuthorization(
             Guid id,
             CancellationToken cancellationToken = default)
         {

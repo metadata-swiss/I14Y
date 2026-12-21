@@ -33,7 +33,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
         IopDbContext dbContext, 
         IPublicationLevelPolicyService publicationLevelPolicyService, 
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator,
         IUserContextService userContextService) : 
         base(
@@ -243,7 +243,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         EnsureInputModelIsValid(inputModel);
 
@@ -305,7 +305,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
 
         var mappingTableEntity = await GetEnsuredEntity(mappingTableId, asNoTracking: true, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(mappingTableEntity);
+        EnsureUserCanUpdateResource(mappingTableEntity);
 
         EnsureInputModelsAreValid(inputModels);
 
@@ -325,7 +325,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
     {
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelIsValid(updateModel, id);
 
@@ -366,7 +366,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
     {
         var entity = await GetEnsuredEntity(mappingTableId, asNoTracking: true, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelsAreValid([updateModel]);
 
@@ -385,7 +385,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.MappingTables.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -398,7 +398,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
             asNoTracking: true,
             cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         await _dbContext.MappingRelations
             .Where(x => x.MappingTableId == mappingTableId)
@@ -415,7 +415,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
             asNoTracking: true,
             cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         await _dbContext.MappingRelations
             .Where(x => x.Id == mappingRelationId)
@@ -537,7 +537,7 @@ internal sealed class MappingTablesService : PublishableEntityServiceBase<Mappin
         {
             try
             {
-                _publishableEntityAuthorizationService.EnsureUserCanReadPublishableEntity(concept);
+                _publishableResourceAuthorizationService.EnsureUserCanReadPublishableResource(concept);
             }
             catch (Exception ex) when (ex is UnauthorizedException or ForbiddenException)
             {

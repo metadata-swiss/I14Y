@@ -1,4 +1,4 @@
-﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.TripleStore.Contracts;
@@ -14,7 +14,7 @@ namespace Bfs.Iop.DataAccess.TripleStore.Services;
 
 internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 {
-    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =>
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource =>
     [
         BusinessRole.InteroperabilityService
     ];
@@ -23,15 +23,15 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     public AgentsService(
         IStore store,
-        IEntityAuthorizationService entityAuthorizationService,
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IResourceAuthorizationService resourceAuthorizationService,
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     {
         _store = store;
     }
 
     public Task<Guid> AddAgent(AgentInputModel inputModel, CancellationToken cancellationToken = default)
     {
-        EnsureUserCanCreateEntities();
+        EnsureUserCanCreateResources();
 
         var agent = _store.CreateResource<Agent>();
         agent.MapFromAgentInputModel(inputModel);
@@ -43,7 +43,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     public Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
     {
-        EnsureUserCanDeleteEntities();
+        EnsureUserCanDeleteResources();
 
         var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
 
@@ -82,7 +82,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
         throw new NotImplementedException();
     }
 
-    protected override Task<Agent> GetEnsuredEntityForAuthorization(Guid id, CancellationToken cancellationToken = default)
+    protected override Task<Agent> GetEnsuredResourceForAuthorization(Guid id, CancellationToken cancellationToken = default)
     {
         var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
         var model = _store.GetModel(uri);

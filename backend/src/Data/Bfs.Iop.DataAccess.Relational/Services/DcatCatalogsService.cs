@@ -18,7 +18,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
     private readonly IopDbContext _dbContext;
     private readonly IAgentsService _agentsService;
     private readonly IVocabulariesService _vocabulariesService;
-    private readonly IPublishableEntityAuthorizationService _publishableEntityAuthorizationService;
+    private readonly IPublishableResourceAuthorizationService _publishableResourceAuthorizationService;
     private readonly IValidator<DcatCatalogInputModel> _dcatCatalogInputModelValidator;
 
     public DcatCatalogsService(
@@ -26,9 +26,9 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
         IAgentsService agentsService,
         IValidator<DcatCatalogInputModel> dcatCatalogInputModelValidator,
         IVocabulariesService vocabulariesService,
-        IPublishableEntityAuthorizationService publishableEntityAuthorizationService,
-        IEntityAuthorizationService entityAuthorizationService,
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IPublishableResourceAuthorizationService publishableResourceAuthorizationService,
+        IResourceAuthorizationService resourceAuthorizationService,
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     {
         _dbContext = dbContext 
             ?? throw new ArgumentNullException(nameof(dbContext));
@@ -41,7 +41,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
 
         _agentsService = agentsService ?? throw new ArgumentNullException(nameof(agentsService));
 
-        _publishableEntityAuthorizationService = publishableEntityAuthorizationService;
+        _publishableResourceAuthorizationService = publishableResourceAuthorizationService;
     }
 
     public async Task<DcatCatalogModel> GetDcatCatalog(Guid id, CancellationToken cancellationToken = default)
@@ -135,7 +135,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         EnsureInputModelIsValid(inputModel);
 
@@ -159,7 +159,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelIsValid(updateModel);
 
@@ -179,7 +179,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
     {
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.DcatCatalogs.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -214,7 +214,7 @@ internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>,
         };
     }
 
-    protected override Task<DcatCatalog> GetEnsuredEntityForAuthorization(
+    protected override Task<DcatCatalog> GetEnsuredResourceForAuthorization(
         Guid id,
         CancellationToken cancellationToken = default) =>
         GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);

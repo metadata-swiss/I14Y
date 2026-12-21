@@ -17,12 +17,12 @@ internal sealed class AgentsServiceTests
     {
         // Arrange
         var store = Substitute.For<IStore>();
-        var entityAuthorizationService = Substitute.For<IEntityAuthorizationService>();
-        entityAuthorizationService
-            .When(x => x.EnsureUserHasRoleToDeleteEntities(Arg.Any<IEnumerable<BusinessRole>>()))
+        var resourceAuthorizationService = Substitute.For<IResourceAuthorizationService>();
+        resourceAuthorizationService
+            .When(x => x.EnsureUserHasRoleToDeleteResources(Arg.Any<IEnumerable<BusinessRole>>()))
             .Do(_ => throw new ForbiddenException("Business role does not allow the operation."));
 
-        var subject = new AgentsService(store, entityAuthorizationService, Substitute.For<IUserContextService>());
+        var subject = new AgentsService(store, resourceAuthorizationService, Substitute.For<IUserContextService>());
 
         // Act
         var action = () => subject.DeleteAgent(Guid.NewGuid());
@@ -37,15 +37,15 @@ internal sealed class AgentsServiceTests
     {
         // Arrange
         var store = Substitute.For<IStore>();
-        var entityAuthorizationService = Substitute.For<IEntityAuthorizationService>();
+        var resourceAuthorizationService = Substitute.For<IResourceAuthorizationService>();
 
-        var subject = new AgentsService(store, entityAuthorizationService, Substitute.For<IUserContextService>());
+        var subject = new AgentsService(store, resourceAuthorizationService, Substitute.For<IUserContextService>());
 
         // Act
         await subject.DeleteAgent(Guid.NewGuid());
 
         // Assert
-        entityAuthorizationService.Received(1).EnsureUserHasRoleToDeleteEntities(
+        resourceAuthorizationService.Received(1).EnsureUserHasRoleToDeleteResources(
             Arg.Is<IEnumerable<BusinessRole>>(x => x.SequenceEqual(new[] { BusinessRole.InteroperabilityService })));
         store.Received(1).RemoveModel(Arg.Any<Uri>());
     }
