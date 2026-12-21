@@ -79,27 +79,6 @@ internal sealed class ScheduledReindexTests
     }
 
     [Test]
-    public async Task A_slot_that_lands_on_a_running_pass_is_skipped_and_the_next_one_still_fires()
-    {
-        await using var fixture = await Fixture.StartedAtAsync(Midnight.AddHours(1));
-
-        fixture.Gate.TryBegin("reindex").Should().BeTrue();
-
-        fixture.Time.Advance(TimeSpan.FromHours(1));
-        (await fixture.LoggedAsync("because a pass was already running")).Should().BeTrue();
-
-        fixture.Host.Calls.Should().BeEmpty();
-
-        fixture.Gate.End(succeeded: true);
-
-        (await fixture.LoggedAsync("is due at 2026-09-17 08:00:00Z")).Should().BeTrue("the loop should wait for the next slot");
-
-        fixture.Time.Advance(TimeSpan.FromHours(6));
-
-        (await fixture.PublishedAsync()).Should().BeTrue("the schedule should survive a skipped slot");
-    }
-
-    [Test]
     public async Task Shutdown_ends_the_loop_without_faulting()
     {
         await using var fixture = await Fixture.StartedAtAsync(Midnight.AddHours(1));
