@@ -214,7 +214,12 @@ internal sealed class VocabulariesService : AuthorizedEntityServiceBase<Vocabula
         }
     }
 
-    protected override async Task<VocabularyConfig> GetEnsuredEntity(
+    protected override Task<VocabularyConfig> GetEnsuredEntityForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    private async Task<VocabularyConfig> GetEnsuredEntity(
         Guid id,
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal,

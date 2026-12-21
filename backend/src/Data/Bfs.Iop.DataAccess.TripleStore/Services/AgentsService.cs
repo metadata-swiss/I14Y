@@ -1,4 +1,5 @@
 ﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.TripleStore.Contracts;
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
@@ -13,27 +14,24 @@ namespace Bfs.Iop.DataAccess.TripleStore.Services;
 
 internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 {
-    private static readonly IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =>
     [
         BusinessRole.InteroperabilityService
     ];
 
     private readonly IStore _store;
-    private readonly IEntityAuthorizationService _entityAuthorizationService;
 
     public AgentsService(
         IStore store,
         IEntityAuthorizationService entityAuthorizationService,
-        IUserContextService userContextService) : base(userContextService)
+        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
     {
         _store = store;
-        _entityAuthorizationService = entityAuthorizationService ??
-            throw new ArgumentNullException(nameof(entityAuthorizationService));
     }
 
     public Task<Guid> AddAgent(AgentInputModel inputModel, CancellationToken cancellationToken = default)
     {
-        _entityAuthorizationService.EnsureUserHasRoleToCreateEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
+        EnsureUserCanCreateEntities();
 
         var agent = _store.CreateResource<Agent>();
         agent.MapFromAgentInputModel(inputModel);
@@ -45,7 +43,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     public Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
     {
-        _entityAuthorizationService.EnsureUserHasRoleToDeleteEntities(AllowedBusinessRolesToCreateUpdateDeleteEntity);
+        EnsureUserCanDeleteEntities();
 
         var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
 
@@ -79,18 +77,21 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
         throw new NotImplementedException();
     }
 
-    public Task<IEnumerable<AllowActionResult>> GetUserAllowActionInfo(Guid id, CancellationToken cancellationToken = default)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<AllowActionResult> GetUserAllowCreateInfo(CancellationToken cancellationToken = default)
-    {
-        throw new NotImplementedException();
-    }
-
     public Task UpdateAgent(Guid id, AgentInputModel updateModel, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
+    }
+
+    protected override Task<Agent> GetEnsuredEntityForAuthorization(Guid id, CancellationToken cancellationToken = default)
+    {
+        var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
+        var model = _store.GetModel(uri);
+
+        if (!model.ContainsResource(uri))
+        {
+            throw new NotFoundException("No resource has been found.");
+        }
+
+        return Task.FromResult(model.GetResource<Agent>(uri));
     }
 }

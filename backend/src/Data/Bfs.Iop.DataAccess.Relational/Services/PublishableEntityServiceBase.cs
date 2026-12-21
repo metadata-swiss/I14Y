@@ -259,7 +259,12 @@ internal abstract class PublishableEntityServiceBase<T> : AuthorizedEntityServic
         bool asNoTracking,
         EntityIncludeLevel entityIncludeLevel);
 
-    protected override async Task<T> GetEnsuredEntity(
+    protected override Task<T> GetEnsuredEntityForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    protected virtual async Task<T> GetEnsuredEntity(
         Guid id,
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal,

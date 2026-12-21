@@ -272,7 +272,12 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
         return agent.Id;
     }
 
-    protected async override Task<Agent> GetEnsuredEntity(
+    protected override Task<Agent> GetEnsuredEntityForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    private async Task<Agent> GetEnsuredEntity(
         Guid id,
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal, 

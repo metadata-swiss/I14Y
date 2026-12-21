@@ -163,7 +163,12 @@ internal sealed class IopPersonsService : AuthorizedEntityServiceBase<IopPerson>
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    protected override async Task<IopPerson> GetEnsuredEntity(
+    protected override Task<IopPerson> GetEnsuredEntityForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    private async Task<IopPerson> GetEnsuredEntity(
         Guid id, 
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal, 

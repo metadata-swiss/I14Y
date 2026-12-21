@@ -1,14 +1,12 @@
 using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Contracts;
-using Bfs.Iop.DataAccess.Authorization;
-using Bfs.Iop.DataAccess.Relational.Entities;
 using Bfs.Iop.Infrastructure.Security;
 using Bfs.Iop.Infrastructure.Security.Services;
 
-namespace Bfs.Iop.DataAccess.Relational.Services;
+namespace Bfs.Iop.DataAccess.Authorization;
 
-internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityService where T : EntityBase
+internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityService where T : class, IAuthorizableResource
 {
     protected readonly IEntityAuthorizationService _entityAuthorizationService;
     protected readonly IUserContextService _userContextService;
@@ -43,7 +41,7 @@ internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityServic
 
         try
         {
-            entity = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: default);
+            entity = await GetEnsuredEntityForAuthorization(id, cancellationToken);
             readAllowResult = new() 
             {
                 ActionType = AllowActionType.Read,
@@ -170,9 +168,7 @@ internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityServic
     protected virtual void EnsureUserCanDeleteEntity(T entity) =>
         _entityAuthorizationService.EnsureUserCanDeleteEntity(entity, AllowedBusinessRolesToCreateUpdateDeleteEntity);
 
-    protected abstract Task<T> GetEnsuredEntity(
+    protected abstract Task<T> GetEnsuredEntityForAuthorization(
         Guid id,
-        bool asNoTracking = false,
-        EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal,
         CancellationToken cancellationToken = default);
 }

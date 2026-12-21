@@ -1,8 +1,9 @@
-﻿using Semiodesk.Trinity;
+﻿using Bfs.Iop.DataAccess.Authorization;
+using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-internal abstract partial class MainResource : Resource
+internal abstract partial class MainResource : Resource, IAuthorizableResource
 {
     protected MainResource(UriRef uri) : base(uri)
     { }
