@@ -15,7 +15,7 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal sealed class VocabulariesService : AuthorizedEntityServiceBase<VocabularyConfig>, IVocabulariesService
+internal sealed class VocabulariesService : AuthorizedResourceServiceBase<VocabularyConfig>, IVocabulariesService
 {
     private readonly IopDbContext _dbContext;
     private readonly ConcurrentDictionary<string, VocabularyModel> _vocabularyCache = new();

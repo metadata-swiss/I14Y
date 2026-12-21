@@ -2,7 +2,7 @@
 
 namespace Bfs.Iop.DataAccess.Contracts;
 
-public interface IAgentsService : IAuthorizedEntityService
+public interface IAgentsService : IAuthorizedResourceService
 {
     Task<AgentModel> GetAgent(Guid id, CancellationToken cancellationToken = default);
 

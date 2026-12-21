@@ -2,7 +2,7 @@
 
 namespace Bfs.Iop.DataAccess.Contracts;
 
-public interface IDcatCatalogsService : IAuthorizedEntityService
+public interface IDcatCatalogsService : IAuthorizedResourceService
 {
     Task<DcatCatalogModel> GetDcatCatalog(Guid id, CancellationToken cancellationToken = default);
 

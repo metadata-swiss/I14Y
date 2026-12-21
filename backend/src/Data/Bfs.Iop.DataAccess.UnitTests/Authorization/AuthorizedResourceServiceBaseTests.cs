@@ -9,17 +9,17 @@ using NSubstitute;
 
 namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 
-[TestFixture(TestOf = typeof(AuthorizedEntityServiceBase<>))]
-internal sealed class AuthorizedEntityServiceBaseTests
+[TestFixture(TestOf = typeof(AuthorizedResourceServiceBase<>))]
+internal sealed class AuthorizedResourceServiceBaseTests
 {
     private IEntityAuthorizationService _entityAuthorizationService = null!;
-    private TestAuthorizedEntityService _subject = null!;
+    private TestAuthorizedResourceService _subject = null!;
 
     [SetUp]
     public void SetUp()
     {
         _entityAuthorizationService = Substitute.For<IEntityAuthorizationService>();
-        _subject = new TestAuthorizedEntityService(_entityAuthorizationService, Substitute.For<IUserContextService>());
+        _subject = new TestAuthorizedResourceService(_entityAuthorizationService, Substitute.For<IUserContextService>());
     }
 
     [Test]
@@ -125,10 +125,10 @@ internal sealed class AuthorizedEntityServiceBaseTests
     internal sealed class TestResource : IAuthorizableResource
     { }
 
-    private sealed class TestAuthorizedEntityService(
+    private sealed class TestAuthorizedResourceService(
         IEntityAuthorizationService entityAuthorizationService,
         IUserContextService userContextService)
-        : AuthorizedEntityServiceBase<TestResource>(entityAuthorizationService, userContextService)
+        : AuthorizedResourceServiceBase<TestResource>(entityAuthorizationService, userContextService)
     {
         public TestResource? EntityToReturn { get; set; } = new();
 

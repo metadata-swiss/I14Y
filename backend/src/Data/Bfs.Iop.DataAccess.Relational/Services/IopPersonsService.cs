@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal sealed class IopPersonsService : AuthorizedEntityServiceBase<IopPerson>, IIopPersonsService
+internal sealed class IopPersonsService : AuthorizedResourceServiceBase<IopPerson>, IIopPersonsService
 {
     private readonly IopDbContext _dbContext;
 

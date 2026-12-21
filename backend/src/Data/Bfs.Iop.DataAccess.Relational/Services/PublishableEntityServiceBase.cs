@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal abstract class PublishableEntityServiceBase<T> : AuthorizedEntityServiceBase<T>, IPublishableEntityService where T : PublishableEntityBase
+internal abstract class PublishableEntityServiceBase<T> : AuthorizedResourceServiceBase<T>, IPublishableEntityService where T : PublishableEntityBase
 {
     private readonly IPublicationLevelPolicyService _publicationLevelPolicyService;
     private readonly IRegistrationStatusPolicyService _registrationStatusPolicyService;

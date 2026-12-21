@@ -6,7 +6,7 @@ using Bfs.Iop.Infrastructure.Security.Services;
 
 namespace Bfs.Iop.DataAccess.Authorization;
 
-internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityService where T : class, IAuthorizableResource
+internal abstract class AuthorizedResourceServiceBase<T> : IAuthorizedResourceService where T : class, IAuthorizableResource
 {
     protected readonly IEntityAuthorizationService _entityAuthorizationService;
     protected readonly IUserContextService _userContextService;
@@ -19,7 +19,7 @@ internal abstract class AuthorizedEntityServiceBase<T> : IAuthorizedEntityServic
         BusinessRole.SwissDataSteward
         ];
 
-    protected AuthorizedEntityServiceBase(
+    protected AuthorizedResourceServiceBase(
         IEntityAuthorizationService entityAuthorizationService,
         IUserContextService userContextService)
     {

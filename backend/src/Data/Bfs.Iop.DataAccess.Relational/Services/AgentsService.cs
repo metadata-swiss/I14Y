@@ -13,7 +13,7 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgentsService
+internal sealed class AgentsService : AuthorizedResourceServiceBase<Agent>, IAgentsService
 {
     private readonly IopDbContext _iopDbContext;
     private readonly IValidator<AgentInputModel> _agentValidator;

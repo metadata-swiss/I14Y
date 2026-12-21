@@ -1,4 +1,4 @@
-﻿using Bfs.Iop.DataAccess.Abstractions;
+using Bfs.Iop.DataAccess.Abstractions;
 using Bfs.Iop.DataAccess.Authorization;
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.DataAccess.TripleStore.Rdf;
@@ -7,7 +7,7 @@ using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Services;
 
-internal abstract class RdfService<TResource> : AuthorizedEntityServiceBase<TResource> where TResource : MainResource
+internal abstract class RdfService<TResource> : AuthorizedResourceServiceBase<TResource> where TResource : MainResource
 {
     protected RdfService(
         IEntityAuthorizationService entityAuthorizationService,

@@ -13,7 +13,7 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal class DcatCatalogsService : AuthorizedEntityServiceBase<DcatCatalog>, IDcatCatalogsService
+internal class DcatCatalogsService : AuthorizedResourceServiceBase<DcatCatalog>, IDcatCatalogsService
 {
     private readonly IopDbContext _dbContext;
     private readonly IAgentsService _agentsService;
