@@ -1,8 +1,8 @@
-﻿using Semiodesk.Trinity;
+using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass(RdfOntology.VCard.AddressClass)]
+[RdfClass(RdfOntology.VCard.Classes.Address)]
 internal partial class VCardAddress : Resource
 {
     public const string UriSegment = "address";
@@ -10,18 +10,18 @@ internal partial class VCardAddress : Resource
     public VCardAddress(UriRef uri) : base(uri)
     { }
 
-    [RdfProperty(RdfOntology.VCard.StreetAddress)]
+    [RdfProperty(RdfOntology.VCard.Properties.StreetAddress)]
     public partial string? StreetAddress { get; set; }
 
-    [RdfProperty(RdfOntology.VCard.PostalCode)]
+    [RdfProperty(RdfOntology.VCard.Properties.PostalCode)]
     public partial string? PostalCode { get; set; }
 
-    [RdfProperty(RdfOntology.VCard.Locality)]
+    [RdfProperty(RdfOntology.VCard.Properties.Locality)]
     public partial string? Locality { get; set; }
 
-    [RdfProperty(RdfOntology.VCard.Region)]
+    [RdfProperty(RdfOntology.VCard.Properties.Region)]
     public partial string? Region { get; set; }
 
-    [RdfProperty(RdfOntology.VCard.CountryName)]
+    [RdfProperty(RdfOntology.VCard.Properties.CountryName)]
     public partial string? CountryName { get; set; }
 }
