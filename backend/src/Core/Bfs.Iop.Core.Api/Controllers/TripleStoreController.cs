@@ -26,7 +26,7 @@ public class TripleStoreController : ControllerBase
         _importReportStore = importReportStore;
     }
 
-    //[Authorize]
+    [Authorize]
     [HttpPost("import")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [Unauthorized]
@@ -38,7 +38,7 @@ public class TripleStoreController : ControllerBase
             : Conflict("An import is already running.");
     }
 
-    //[Authorize]
+    [Authorize]
     [HttpGet("import/report")]
     [Ok(typeof(object))]
     [NotFound]
