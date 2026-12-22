@@ -3,7 +3,7 @@ using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Mappings;
 
-internal static class LocalizedSringMappingExtensions
+internal static class LocalizedStringMappingExtensions
 {
     public static void MapFromMultiLanguageModel(
         this LocalizedString localizedString, 

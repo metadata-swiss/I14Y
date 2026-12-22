@@ -61,8 +61,11 @@ internal static class RdfOntology
         public const string Prefix = "mds";
         public const string Namespace = "https://schema.ld.admin.ch/mds/";
 
-        public const string ConceptId = $"{Namespace}conceptId";
+        public const string Code = $"{Namespace}code";
+        public const string CodeListEntries = $"{Namespace}codeListEntries";
+        public const string Concept = $"{Namespace}concept";
         public const string CreationType = $"{Namespace}creationType";
+        public const string Name = $"{Namespace}name";
         public const string SpatialCH = $"{Namespace}spatialCH";
         public const string VocabularyIdentifier = $"{Namespace}vocabularyIdentifier";
     }

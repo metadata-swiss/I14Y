@@ -18190,6 +18190,29 @@
         }
       }
     },
+    "/api/TripleStore/vocabularyConfigs/to-triple-store": {
+      "post": {
+        "tags": [
+          "TripleStore"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Users/current": {
       "get": {
         "tags": [

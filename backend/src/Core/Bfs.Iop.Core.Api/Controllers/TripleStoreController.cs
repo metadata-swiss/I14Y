@@ -13,10 +13,14 @@ namespace Bfs.Iop.Core.Api.Controllers;
 public class TripleStoreController : ControllerBase
 {
     private readonly IAgentsImporter _agentsImporter;
+    private readonly IVocabulariesImporter _vocabulariesImporter;
 
-    public TripleStoreController(IAgentsImporter agentsImporter)
+    public TripleStoreController(
+        IAgentsImporter agentsImporter,
+        IVocabulariesImporter vocabulariesImporter)
     {
         _agentsImporter = agentsImporter;
+        _vocabulariesImporter = vocabulariesImporter;
     }
 
     [Authorize]
@@ -33,7 +37,7 @@ public class TripleStoreController : ControllerBase
     [Ok(typeof(object))]
     public async Task<IActionResult> PostAgentsAsync(CancellationToken cancellationToken)
     {
-        var result = await _agentsImporter.ImportAllAgentsAsync(cancellationToken);
+        var result = await _agentsImporter.ImportAgentsAsync(cancellationToken);
         return Ok(result);
     }
 
@@ -43,5 +47,14 @@ public class TripleStoreController : ControllerBase
     {
         var text = _agentsImporter.ExportAgent(id);
         return Content(text, "text/turtle");
+    }
+
+    //[Authorize]
+    [HttpPost("vocabularyConfigs/to-triple-store")]
+    [Ok(typeof(object))]
+    public async Task<IActionResult> PostVocabularyConfigsAsync(CancellationToken cancellationToken)
+    {
+        var result = await _vocabulariesImporter.ImportVocabulariesAsync(cancellationToken);
+        return Ok(result);
     }
 }

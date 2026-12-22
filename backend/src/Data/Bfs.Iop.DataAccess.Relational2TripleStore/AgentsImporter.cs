@@ -13,7 +13,6 @@ using Bfs.Iop.DataAccess.Vocabularies;
 using Microsoft.EntityFrameworkCore;
 using Semiodesk.Trinity;
 using System.Text;
-using VDS.RDF;
 using RdfAgent = Bfs.Iop.DataAccess.TripleStore.Rdf.Agent;
 using RdfVcard = Bfs.Iop.DataAccess.TripleStore.Rdf.VCard;
 
@@ -51,16 +50,16 @@ internal sealed class AgentsImporter : IAgentsImporter
             return new ImportResult
             {
                 FailureCount = 1,
-                FailedItems = new Dictionary<Guid, string> { [id] = ex.Message }
+                FailedItems = new Dictionary<string, string> { [$"Agent {id}"] = ex.Message }
             };
         }
 
         return new ImportResult { SuccessCount = 1 };
     }
 
-    public async Task<ImportResult> ImportAllAgentsAsync(CancellationToken cancellationToken)
+    public async Task<ImportResult> ImportAgentsAsync(CancellationToken cancellationToken)
     {
-        var failedItems = new Dictionary<Guid, string>();
+        var failedItems = new Dictionary<string, string>();
 
         var dbQuery = _dbContext.CreateGetAgentsQuery(
             asNoTracking: true, 
@@ -79,7 +78,7 @@ internal sealed class AgentsImporter : IAgentsImporter
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                failedItems[agent.Id] = ex.Message;
+                failedItems[$"Agent {agent.Id}"] = ex.Message;
             }
         }
 
@@ -93,7 +92,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
     public string ExportAgent(Guid id)
     {
-        var uri = UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, id);
+        var uri = UriHelper.CreateUriForResource<RdfAgent>(id);
 
         var model = _store.GetModel(uri);
 
@@ -131,7 +130,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
     private void AddAgentToStore(Guid id, AgentModel model)
     {
-        var uri = UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, id);
+        var uri = UriHelper.CreateUriForResource<RdfAgent>(id);
 
         if (_store.GetModel(uri) is not null)
         {
@@ -170,7 +169,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         agent.SubOrganizationOf = model.SubOrganizationOf is null
             ? null
-            : UriHelper.CreateUriForMainResource(RdfAgent.RdfNamespace, RdfAgent.RdfResourceName, model.SubOrganizationOf.Id);
+            : UriHelper.CreateUriForResource<RdfAgent>(model.SubOrganizationOf.Id);
 
         agent.Images.Clear();
         foreach (var image in model.Images)
@@ -234,7 +233,7 @@ public interface IAgentsImporter
 {
     Task<ImportResult> ImportAgentAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<ImportResult> ImportAllAgentsAsync(CancellationToken cancellationToken);
+    Task<ImportResult> ImportAgentsAsync(CancellationToken cancellationToken);
 
     string ExportAgent(Guid id);
 }

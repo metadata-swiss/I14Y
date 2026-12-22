@@ -6,5 +6,5 @@ public sealed record ImportResult
 
     public int FailureCount { get; init; }
 
-    public Dictionary<Guid, string> FailedItems { get; init; } = [];
+    public Dictionary<string, string> FailedItems { get; init; } = [];
 }

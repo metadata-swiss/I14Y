@@ -8,7 +8,10 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(serviceCollection, nameof(serviceCollection));
 
-        serviceCollection.AddScoped<IAgentsImporter, AgentsImporter>();
+        serviceCollection
+            .AddScoped<IAgentsImporter, AgentsImporter>()
+            .AddScoped<IVocabulariesImporter, VocabulariesImporter>();
+
         return serviceCollection;
     }
 }

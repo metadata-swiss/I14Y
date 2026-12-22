@@ -2,7 +2,7 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfNamespace}{RdfResourceName}")]
+[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
 internal partial class IopConcept : MainResource
 {
     public const string RdfNamespace = RdfOntology.MdsData.Namespace;
@@ -10,4 +10,10 @@ internal partial class IopConcept : MainResource
 
     public IopConcept(UriRef uri) : base(uri)
     { }
+
+    [RdfProperty(RdfOntology.Mds.CodeListEntries)]
+    public partial List<CodeListEntry> CodeListEntries { get; set; }
+
+    [RdfProperty(RdfOntology.Dct.Identifier)]
+    public partial List<string> Identifiers { get; set; }
 }

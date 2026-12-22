@@ -33,7 +33,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
     {
         EnsureUserCanCreateResources();
 
-        var agent = _store.CreateResource<Agent>();
+        var agent = _store.CreateResource<Agent>(Guid.NewGuid());
         agent.MapFromAgentInputModel(inputModel);
 
         CommitResource(agent);
@@ -45,7 +45,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
     {
         EnsureUserCanDeleteResources();
 
-        var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
+        var uri = UriHelper.CreateUriForResource<Agent>(id);
 
         _store.RemoveModel(uri);
 
@@ -84,7 +84,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     protected override Task<Agent> GetEnsuredResourceForAuthorization(Guid id, CancellationToken cancellationToken = default)
     {
-        var uri = UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, id);
+        var uri = UriHelper.CreateUriForResource<Agent>(id);
         var model = _store.GetModel(uri);
 
         if (!model.ContainsResource(uri))

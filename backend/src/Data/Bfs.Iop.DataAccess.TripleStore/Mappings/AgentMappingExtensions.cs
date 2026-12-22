@@ -49,7 +49,7 @@ internal static class AgentMappingExtensions
 
         agent.SubOrganizationOf = input.SubOrganizationOf is null
             ? null
-            : UriHelper.CreateUriForMainResource(Agent.RdfNamespace, Agent.RdfResourceName, input.SubOrganizationOf.Id);
+            : UriHelper.CreateUriForResource<Agent>(input.SubOrganizationOf.Id);
 
         // ToDo: map Classification and SpatialCH (CodeInputModel.Code) once the code to vocabulary URI resolution is defined.
     }
