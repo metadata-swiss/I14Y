@@ -17,12 +17,12 @@ internal sealed class PublicationLevelPolicyService : IPublicationLevelPolicySer
     public IEnumerable<PublicationLevel> GetUserAllowedProposals(
         PublicationLevel currentLevel,
         PublicationLevel? currentProposal,
-        string agencyIdentifier,
+        string agentIdentifier,
         out bool canUserRevertProposal)
     {
         currentLevel.EnsureValueIsValid();
         currentProposal?.EnsureValueIsValid();
-        ArgumentException.ThrowIfNullOrWhiteSpace(agencyIdentifier, nameof(agencyIdentifier));
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentIdentifier, nameof(agentIdentifier));
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
@@ -32,7 +32,7 @@ internal sealed class PublicationLevelPolicyService : IPublicationLevelPolicySer
             or BusinessRole.SwissDataSteward => (_allLevels, true),
 
             BusinessRole.LocalDataSteward 
-            or BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agencyIdentifier)
+            or BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agentIdentifier)
                 ? (_allLevels, true)
                 : ([], false),
 
@@ -51,10 +51,10 @@ internal sealed class PublicationLevelPolicyService : IPublicationLevelPolicySer
 
     public IEnumerable<PublicationLevel> GetUserAllowedValidations(
         PublicationLevel currentLevel,
-        string agencyIdentifier)
+        string agentIdentifier)
     {
         currentLevel.EnsureValueIsValid();
-        ArgumentException.ThrowIfNullOrWhiteSpace(agencyIdentifier, nameof(agencyIdentifier));
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentIdentifier, nameof(agentIdentifier));
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
@@ -63,7 +63,7 @@ internal sealed class PublicationLevelPolicyService : IPublicationLevelPolicySer
             BusinessRole.InteroperabilityService 
             or BusinessRole.SwissDataSteward => _allLevels,
 
-            BusinessRole.LocalDataSteward => _userContextService.UserBelongsToAgency(agencyIdentifier) 
+            BusinessRole.LocalDataSteward => _userContextService.UserBelongsToAgency(agentIdentifier) 
                 ? _allLevels 
                 : [],
 

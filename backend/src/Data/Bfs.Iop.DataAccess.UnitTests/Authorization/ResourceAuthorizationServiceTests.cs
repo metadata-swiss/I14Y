@@ -8,8 +8,8 @@ using System.Security.Claims;
 
 namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 
-[TestFixture(TestOf = typeof(EntityAuthorizationService))]
-internal sealed class EntityAuthorizationServiceTests
+[TestFixture(TestOf = typeof(ResourceAuthorizationService))]
+internal sealed class ResourceAuthorizationServiceTests
 {
     private readonly IEnumerable<BusinessRole> _allowedBusinessRoles =
         [
@@ -34,10 +34,10 @@ internal sealed class EntityAuthorizationServiceTests
             new(IopClaimsHelper.ClaimTypes.RoleClaimType, userBusinessRole)
         };
 
-        var subject = new EntityAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
+        var subject = new ResourceAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
 
         // Act
-        var action = () => subject.EnsureUserHasRoleToCreateEntities(_allowedBusinessRoles);
+        var action = () => subject.EnsureUserHasRoleToCreateResources(_allowedBusinessRoles);
 
         // Assert
         if (isAuthorizedExpected)
@@ -65,10 +65,10 @@ internal sealed class EntityAuthorizationServiceTests
             new(IopClaimsHelper.ClaimTypes.RoleClaimType, userBusinessRole)
         };
 
-        var subject = new EntityAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
+        var subject = new ResourceAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
 
         // Act
-        var action = () => subject.EnsureUserHasRoleToUpdateEntities(_allowedBusinessRoles);
+        var action = () => subject.EnsureUserHasRoleToUpdateResources(_allowedBusinessRoles);
 
         // Assert
         if (isAuthorizedExpected)
@@ -96,10 +96,10 @@ internal sealed class EntityAuthorizationServiceTests
             new(IopClaimsHelper.ClaimTypes.RoleClaimType, userBusinessRole)
         };
 
-        var subject = new EntityAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
+        var subject = new ResourceAuthorizationService(TestHelper.CreateFakeUserContextService(claims));
 
         // Act
-        var action = () => subject.EnsureUserHasRoleToDeleteEntities(_allowedBusinessRoles);
+        var action = () => subject.EnsureUserHasRoleToDeleteResources(_allowedBusinessRoles);
 
         // Assert
         if (isAuthorizedExpected)

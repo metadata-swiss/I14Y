@@ -35,7 +35,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
         IIopConceptsValidationService conceptsValidationService,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator,
         IOptions<I14YOptions> i14yOptions) : base(
             dbContext,
@@ -451,7 +451,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         _conceptsValidationService.EnsureConceptCanBeAdded(inputModel);
 
@@ -527,7 +527,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
             throw new InvalidOperationException($"The concept must be of the type '{ConceptType.CodeList}'.");
         }
 
-        EnsureUserCanUpdateEntity(conceptEntity);
+        EnsureUserCanUpdateResource(conceptEntity);
 
         var allCodeListEntries = (await GetEnsuredSortedCodeListEntryEntities(
                 conceptEntity,
@@ -583,7 +583,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
             EntityIncludeLevel.All,
             cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         _conceptsValidationService.EnsureConceptCanBeUpdated(
             id,
@@ -655,7 +655,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
             EntityIncludeLevel.Minimal,
             cancellationToken);
 
-        EnsureUserCanUpdateEntity(conceptEntity);
+        EnsureUserCanUpdateResource(conceptEntity);
 
         _conceptsValidationService.EnsureCodeListEntryCanBeUpdated(
             codeListEntryId,
@@ -707,7 +707,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.IopConcepts.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -720,7 +720,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
             asNoTracking: true,
             cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         var codeListEntryEntity = await GetEnsuredCodeListEntryEntity(
             conceptId,
@@ -741,7 +741,7 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
             throw new InvalidOperationException($"The concept must be of the type '{ConceptType.CodeList}'.");
         }
 
-        EnsureUserCanUpdateEntity(conceptEntity);
+        EnsureUserCanUpdateResource(conceptEntity);
 
         var codeListEntriesIds = _dbContext.CodeListEntries
             .Where(c => c.IopConceptId == conceptId)
@@ -754,24 +754,24 @@ internal sealed class IopConceptsService : PublishableEntityServiceBase<IopConce
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    protected override void EnsureUserCanUpdateEntity(IopConcept entity)
+    protected override void EnsureUserCanUpdateResource(IopConcept entity)
     {
         if (entity.IsLocked)
         {
             throw new MethodNotAllowedException($"The resource is locked.", AllowActionMessageCode.ResourceIsLocked);
         }
 
-        base.EnsureUserCanUpdateEntity(entity);
+        base.EnsureUserCanUpdateResource(entity);
     }
 
-    protected override void EnsureUserCanDeleteEntity(IopConcept entity)
+    protected override void EnsureUserCanDeleteResource(IopConcept entity)
     {
         if (entity.IsLocked)
         {
             throw new MethodNotAllowedException($"The resource is locked.", AllowActionMessageCode.ResourceIsLocked);
         }
 
-        base.EnsureUserCanDeleteEntity(entity);
+        base.EnsureUserCanDeleteResource(entity);
     }
 
     private void EnsureConceptCanBeLocked(IopConcept entity)

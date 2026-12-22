@@ -11,8 +11,8 @@ using System.Security.Claims;
 
 namespace Bfs.Iop.DataAccess.UnitTests.Authorization;
 
-[TestFixture(TestOf = typeof(PublishableEntityAuthorizationService))]
-internal sealed class PublishableEntityAuthorizationServiceTests
+[TestFixture(TestOf = typeof(PublishableResourceAuthorizationService))]
+internal sealed class PublishableResourceAuthorizationServiceTests
 {
     private static readonly IEnumerable<BusinessRole> _allowedBusinessRoles =
         [
@@ -62,7 +62,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
     }
 
     [TestCaseSource(nameof(GetReadAuthorizationTests))]
-    public void Given_user_role_and_entity_When_EnsureUserCanReadPublishableEntity_Then_expected(
+    public void Given_user_role_and_entity_When_EnsureUserCanReadPublishableResource_Then_expected(
         string userBusinessRole,
         bool userBelongsToEntityAgency,
         PublicationLevel entityPublicationLevel,
@@ -86,7 +86,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         var subject = CreateFakeService(userContextService);
 
         // Act
-        var action = () => subject.EnsureUserCanReadPublishableEntity(entity);
+        var action = () => subject.EnsureUserCanReadPublishableResource(entity);
 
         // Assert
         if (isAuthorized)
@@ -111,7 +111,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.LocalDataSteward, true, true)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.LocalDataSteward, false, false)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, true, true)]
-    public void Given_user_role_and_entity_When_EnsureUserCanCreateEntity_Then_expected(
+    public void Given_user_role_and_entity_When_EnsureUserCanCreateResource_Then_expected(
         string userBusinessRole,
         bool userBelongsToEntityAgency,
         bool isAuthorized)
@@ -132,7 +132,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         var subject = CreateFakeService(userContextService);
 
         // Act
-        var action = () => subject.EnsureUserCanCreateEntity(entity.OwnerIdentifier, _allowedBusinessRoles);
+        var action = () => subject.EnsureUserCanCreateResource(entity.OwnerIdentifier, _allowedBusinessRoles);
 
         // Assert
         if (isAuthorized)
@@ -160,7 +160,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, true, PublicationLevel.Internal, RegistrationStatus.Standard, true)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, true, PublicationLevel.Internal, RegistrationStatus.Incomplete, true)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, true, PublicationLevel.Internal, RegistrationStatus.Candidate, true)]
-    public void Given_user_role_and_entity_with_level_and_status_When_EnsureUserCanUpdateEntity_Then_expected(
+    public void Given_user_role_and_entity_with_level_and_status_When_EnsureUserCanUpdateResource_Then_expected(
         string userBusinessRole,
         bool userBelongsToEntityAgency,
         PublicationLevel entityLevel,
@@ -168,12 +168,14 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = new TestPublishableResource();
-        entity.PublicationLevel = entityLevel;
-        entity.RegistrationStatus = entityStatus;
+        var resource = new TestPublishableResource
+        {
+            PublicationLevel = entityLevel,
+            RegistrationStatus = entityStatus
+        };
 
         var userAgency = userBelongsToEntityAgency
-            ? entity.OwnerIdentifier
+            ? resource.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
@@ -185,7 +187,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         var subject = CreateFakeService(userContextService);
 
         // Act
-        var action = () => subject.EnsureUserCanUpdateEntity(entity, _allowedBusinessRoles);
+        var action = () => subject.EnsureUserCanUpdateResource(resource, _allowedBusinessRoles);
 
         // Assert
         if (isAuthorized)
@@ -215,7 +217,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, true, PublicationLevel.Internal, RegistrationStatus.Candidate, true)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, false, PublicationLevel.Internal, RegistrationStatus.Candidate, false)]
     [TestCase(IopClaimsHelper.Roles.BusinessRoles.InteroperabilityService, false, PublicationLevel.Public, RegistrationStatus.Candidate, false)]
-    public void Given_user_role_and_entity_with_level_and_status_When_EnsureUserCanDeleteEntity_Then_expected(
+    public void Given_user_role_and_entity_with_level_and_status_When_EnsureUserCanDeleteResource_Then_expected(
         string userBusinessRole,
         bool userBelongsToEntityAgency,
         PublicationLevel entityLevel,
@@ -223,12 +225,12 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         bool isAuthorized)
     {
         // Arrange
-        var entity = new TestPublishableResource();
-        entity.PublicationLevel = entityLevel;
-        entity.RegistrationStatus = entityStatus;
+        var resource = new TestPublishableResource();
+        resource.PublicationLevel = entityLevel;
+        resource.RegistrationStatus = entityStatus;
 
         var userAgency = userBelongsToEntityAgency
-            ? entity.OwnerIdentifier
+            ? resource.OwnerIdentifier
             : "some_toto_agency_that_is_unknown_to_everyone_here_and_everyone_else";
 
         var claims = new Claim[]
@@ -240,7 +242,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
         var subject = CreateFakeService(userContextService);
 
         // Act
-        var action = () => subject.EnsureUserCanDeleteEntity(entity, _allowedBusinessRoles);
+        var action = () => subject.EnsureUserCanDeleteResource(resource, _allowedBusinessRoles);
 
         // Assert
         if (isAuthorized)
@@ -273,7 +275,7 @@ internal sealed class PublishableEntityAuthorizationServiceTests
     }
 
 
-    private static PublishableEntityAuthorizationService CreateFakeService(
+    private static PublishableResourceAuthorizationService CreateFakeService(
         IUserContextService userContextService) =>
         new(
             userContextService,

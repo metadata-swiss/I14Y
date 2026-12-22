@@ -2,7 +2,7 @@
 
 namespace Bfs.Iop.DataAccess.Contracts;
 
-public interface IPublishableEntityService : IAuthorizedEntityService
+public interface IPublishableEntityService : IAuthorizedResourceService
 {
     Task<PublicationLevelInfoModel> GetPublicationLevelAndProposalAndUserAllowedValues(
         Guid id,

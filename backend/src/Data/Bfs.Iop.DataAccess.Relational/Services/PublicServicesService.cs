@@ -29,7 +29,7 @@ internal sealed class PublicServicesService : PublishableEntityServiceBase<Publi
         IopDbContext dbContext,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator,
         IUserContextService userContextService) : base(
             dbContext,
@@ -143,7 +143,7 @@ internal sealed class PublicServicesService : PublishableEntityServiceBase<Publi
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         EnsureInputModelIsValid(inputModel);
 
@@ -193,7 +193,7 @@ internal sealed class PublicServicesService : PublishableEntityServiceBase<Publi
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelIsValid(updateModel, id);
 
@@ -238,7 +238,7 @@ internal sealed class PublicServicesService : PublishableEntityServiceBase<Publi
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.PublicServices.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -288,7 +288,7 @@ internal sealed class PublicServicesService : PublishableEntityServiceBase<Publi
 
             try
             {
-                _publishableEntityAuthorizationService.EnsureUserCanReadPublishableEntity(dataset);
+                _publishableResourceAuthorizationService.EnsureUserCanReadPublishableResource(dataset);
             }
             catch (Exception ex)
             when (ex is UnauthorizedException or ForbiddenException)

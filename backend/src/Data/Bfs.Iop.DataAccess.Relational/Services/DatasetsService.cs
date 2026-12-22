@@ -32,7 +32,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
         IVocabulariesService vocabulariesService,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator) : base(
             dbContext,
             publicationLevelPolicyService,
@@ -236,7 +236,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         EnsureInputModelIsValid(inputModel);
 
@@ -287,7 +287,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
 
         var dataset = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(dataset);
+        EnsureUserCanUpdateResource(dataset);
 
         EnsureDatasetQualityInformationDataModelIsValid(inputModel);
 
@@ -314,7 +314,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelIsValid(updateModel, id);
 
@@ -365,7 +365,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
 
         var dataset = await GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(dataset);
+        EnsureUserCanUpdateResource(dataset);
 
         EnsureDatasetQualityInformationDataModelIsValid(updateModel);
 
@@ -378,7 +378,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.Datasets.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -389,7 +389,7 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
         // Ensure user can update entity
         var dataset = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanUpdateEntity(dataset);
+        EnsureUserCanUpdateResource(dataset);
 
         await _dbContext.DatasetQualityInformationLinks
             .Where(x => x.DatasetId == id)
@@ -413,9 +413,9 @@ internal sealed class DatasetsService : PublishableEntityServiceBase<Dataset>, I
         return allowedActions.Concat([allowVersion]);
     }
 
-    protected override void EnsureUserCanDeleteEntity(Dataset entity)
+    protected override void EnsureUserCanDeleteResource(Dataset entity)
     {
-        base.EnsureUserCanDeleteEntity(entity);
+        base.EnsureUserCanDeleteResource(entity);
 
         var anyDataServicesRelationFound = _dbContext.DataServiceDatasetRelations
             .Any(x => x.DatasetId == entity.Id);

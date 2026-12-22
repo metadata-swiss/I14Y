@@ -29,7 +29,7 @@ internal sealed class DataServicesService : PublishableEntityServiceBase<DataSer
         IUserContextService userContextService,
         IPublicationLevelPolicyService publicationLevelPolicyService,
         IRegistrationStatusPolicyService registrationStatusPolicyService,
-        IPublishableEntityAuthorizationService authorizationService,
+        IPublishableResourceAuthorizationService authorizationService,
         IIdentifierGenerator identifierGenerator,
         IValidator<DataServiceInputModel> dataServiceInputModelValidator) : base(
             dbContext,
@@ -216,7 +216,7 @@ internal sealed class DataServicesService : PublishableEntityServiceBase<DataSer
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntity(inputModel.Tenant.Identifier);
+        EnsureUserCanCreateResource(inputModel.Tenant.Identifier);
 
         EnsureInputModelIsValid(inputModel);
 
@@ -255,7 +255,7 @@ internal sealed class DataServicesService : PublishableEntityServiceBase<DataSer
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureInputModelIsValid(updateModel, id);
 
@@ -292,15 +292,15 @@ internal sealed class DataServicesService : PublishableEntityServiceBase<DataSer
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         _dbContext.DataServices.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    protected override void EnsureUserCanDeleteEntity(DataService entity)
+    protected override void EnsureUserCanDeleteResource(DataService entity)
     {
-        base.EnsureUserCanDeleteEntity(entity);
+        base.EnsureUserCanDeleteResource(entity);
 
         var isPreviousVersion = _dbContext.DataServices.Any(x => x.PreviousVersionId == entity.Id);
 
@@ -375,7 +375,7 @@ internal sealed class DataServicesService : PublishableEntityServiceBase<DataSer
 
             try
             {
-                _publishableEntityAuthorizationService.EnsureUserCanReadPublishableEntity(dataset);
+                _publishableResourceAuthorizationService.EnsureUserCanReadPublishableResource(dataset);
             }
             catch (Exception ex)
             when (ex is UnauthorizedException or ForbiddenException)

@@ -140,7 +140,7 @@ internal sealed class DatasetsServiceTests
 
         var publicationLevelPolicyService = Substitute.For<IPublicationLevelPolicyService>();
 
-        var publishableEntityAuthorizationService = new PublishableEntityAuthorizationService(
+        var publishableResourceAuthorizationService = new PublishableResourceAuthorizationService(
             userContextService,
             publicationLevelPolicyService,
             registrationStatusPolicyService);
@@ -155,7 +155,7 @@ internal sealed class DatasetsServiceTests
             Substitute.For<IVocabulariesService>(),
             publicationLevelPolicyService,
             registrationStatusPolicyService,
-            publishableEntityAuthorizationService,
+            publishableResourceAuthorizationService,
             Substitute.For<IIdentifierGenerator>());
     }
 }

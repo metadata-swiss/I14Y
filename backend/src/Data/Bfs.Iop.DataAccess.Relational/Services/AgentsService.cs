@@ -13,13 +13,13 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgentsService
+internal sealed class AgentsService : AuthorizedResourceServiceBase<Agent>, IAgentsService
 {
     private readonly IopDbContext _iopDbContext;
     private readonly IValidator<AgentInputModel> _agentValidator;
     private readonly IVocabulariesService _vocabulariesService;
 
-    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity =>
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource =>
     [
         BusinessRole.InteroperabilityService
     ];
@@ -27,10 +27,10 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
     public AgentsService(
         IopDbContext iopDbContext,
         IVocabulariesService vocabulariesService,
-        IEntityAuthorizationService entityUserAuthorizationService,
+        IResourceAuthorizationService resourceAuthorizationService,
         IUserContextService userContextService,
         IValidator<AgentInputModel> agentValidator)
-            : base(entityUserAuthorizationService, userContextService)
+            : base(resourceAuthorizationService, userContextService)
     {
         _iopDbContext = iopDbContext ?? throw new ArgumentNullException(nameof(iopDbContext));
         _agentValidator = agentValidator ?? throw new ArgumentNullException(nameof(agentValidator));
@@ -145,7 +145,7 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
     {
         ArgumentNullException.ThrowIfNull(inputModel, nameof(inputModel));
 
-        EnsureUserCanCreateEntities();
+        EnsureUserCanCreateResources();
 
         EnsureAgentInputModelIsValid(inputModel);
 
@@ -163,7 +163,7 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
 
         var entity = await GetEnsuredEntity(id, asNoTracking: false, EntityIncludeLevel.All, cancellationToken);
 
-        EnsureUserCanUpdateEntity(entity);
+        EnsureUserCanUpdateResource(entity);
 
         EnsureAgentInputModelIsValid(updateModel, entity);
 
@@ -177,7 +177,7 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
     {
         var entity = await GetEnsuredEntity(id, cancellationToken: cancellationToken);
 
-        EnsureUserCanDeleteEntity(entity);
+        EnsureUserCanDeleteResource(entity);
 
         try
         {
@@ -272,7 +272,12 @@ internal sealed class AgentsService : AuthorizedEntityServiceBase<Agent>, IAgent
         return agent.Id;
     }
 
-    protected async override Task<Agent> GetEnsuredEntity(
+    protected override Task<Agent> GetEnsuredResourceForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    private async Task<Agent> GetEnsuredEntity(
         Guid id,
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal, 

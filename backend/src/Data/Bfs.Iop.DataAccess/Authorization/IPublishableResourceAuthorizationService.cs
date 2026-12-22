@@ -3,13 +3,13 @@ using System.Linq.Expressions;
 
 namespace Bfs.Iop.DataAccess.Authorization;
 
-internal interface IPublishableEntityAuthorizationService : IEntityAuthorizationService
+internal interface IPublishableResourceAuthorizationService : IResourceAuthorizationService
 {
     IQueryable<T> AppendUserReadAuthorizationCondition<T>(
         IQueryable<T> query,
         Expression<Func<T, string>> ownerIdentifierSelector) where T : IPublishableOwnedResource;
 
-    void EnsureUserCanReadPublishableEntity(IPublishableOwnedResource entity);
+    void EnsureUserCanReadPublishableResource(IPublishableOwnedResource entity);
 
     void EnsureRegistrationStatusProposalCanBeUpdated(IPublishableOwnedResource entity, RegistrationStatus? proposal);
 

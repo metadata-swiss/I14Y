@@ -18,13 +18,13 @@ internal sealed class RegistrationStatusPolicyService : IRegistrationStatusPolic
     public IEnumerable<RegistrationStatus> GetUserAllowedProposals(
         RegistrationStatus currentStatus,
         RegistrationStatus? currentProposal,
-        string agencyIdentifier,
+        string agentIdentifier,
         out bool canUserRevertProposal)
     {
         currentStatus.EnsureValueIsValid();
         currentProposal?.EnsureValueIsValid();
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(agencyIdentifier, nameof(agencyIdentifier));
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentIdentifier, nameof(agentIdentifier));
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
@@ -34,7 +34,7 @@ internal sealed class RegistrationStatusPolicyService : IRegistrationStatusPolic
             or BusinessRole.SwissDataSteward => (_allValues, true),
 
             BusinessRole.LocalDataSteward
-            or BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agencyIdentifier)
+            or BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agentIdentifier)
                 ? (_allValues, true)
                 : ([], false),
 
@@ -54,12 +54,12 @@ internal sealed class RegistrationStatusPolicyService : IRegistrationStatusPolic
     public IEnumerable<RegistrationStatus> GetUserAllowedValidations(
         RegistrationStatus currentStatus,
         PublicationLevel currentPublicationLevel,
-        string agencyIdentifier)
+        string agentIdentifier)
     {
         currentStatus.EnsureValueIsValid();
         currentPublicationLevel.EnsureValueIsValid();
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(agencyIdentifier, nameof(agencyIdentifier));
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentIdentifier, nameof(agentIdentifier));
 
         var userBusinessRole = _userContextService.GetUserBusinessRole();
 
@@ -68,11 +68,11 @@ internal sealed class RegistrationStatusPolicyService : IRegistrationStatusPolic
             BusinessRole.InteroperabilityService 
             or BusinessRole.SwissDataSteward => _allValues.Except([currentStatus]),
 
-            BusinessRole.LocalDataSteward => _userContextService.UserBelongsToAgency(agencyIdentifier)
+            BusinessRole.LocalDataSteward => _userContextService.UserBelongsToAgency(agentIdentifier)
                 ? GetLocalDataStewardAllowedValidations(currentStatus)
                 : [],
 
-            BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agencyIdentifier) && 
+            BusinessRole.Submitter => _userContextService.UserBelongsToAgency(agentIdentifier) && 
                 currentPublicationLevel is PublicationLevel.Internal
                     ? GetSubmitterAllowedValidations(currentStatus)
                     : [],

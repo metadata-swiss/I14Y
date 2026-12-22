@@ -159,7 +159,7 @@ internal sealed class AgentsServiceTests
         return new(
             _dbContext,
             Substitute.For<IVocabulariesService>(),
-            new EntityAuthorizationService(userContextService),
+            new ResourceAuthorizationService(userContextService),
             userContextService,
             new InlineValidator<AgentInputModel>());
     }

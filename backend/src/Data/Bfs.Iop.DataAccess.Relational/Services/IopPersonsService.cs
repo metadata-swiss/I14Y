@@ -11,17 +11,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bfs.Iop.DataAccess.Relational.Services;
 
-internal sealed class IopPersonsService : AuthorizedEntityServiceBase<IopPerson>, IIopPersonsService
+internal sealed class IopPersonsService : AuthorizedResourceServiceBase<IopPerson>, IIopPersonsService
 {
     private readonly IopDbContext _dbContext;
 
-    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteEntity => 
+    protected override IEnumerable<BusinessRole> AllowedBusinessRolesToCreateUpdateDeleteResource => 
         [BusinessRole.InteroperabilityService];
 
     public IopPersonsService(
         IopDbContext dbContext,
-        IEntityAuthorizationService entityAuthorizationService, 
-        IUserContextService userContextService) : base(entityAuthorizationService, userContextService)
+        IResourceAuthorizationService resourceAuthorizationService, 
+        IUserContextService userContextService) : base(resourceAuthorizationService, userContextService)
     {
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
@@ -101,7 +101,7 @@ internal sealed class IopPersonsService : AuthorizedEntityServiceBase<IopPerson>
     {
         ArgumentNullException.ThrowIfNull(iopPersonModel, nameof(iopPersonModel));
 
-        EnsureUserCanCreateEntities();
+        EnsureUserCanCreateResources();
 
         var exists = await _dbContext.IopPersons.AnyAsync(p => p.Email.ToLower() == iopPersonModel.Email.ToLower(), cancellationToken);
 
@@ -163,7 +163,12 @@ internal sealed class IopPersonsService : AuthorizedEntityServiceBase<IopPerson>
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    protected override async Task<IopPerson> GetEnsuredEntity(
+    protected override Task<IopPerson> GetEnsuredResourceForAuthorization(
+        Guid id,
+        CancellationToken cancellationToken = default) =>
+        GetEnsuredEntity(id, asNoTracking: true, cancellationToken: cancellationToken);
+
+    private async Task<IopPerson> GetEnsuredEntity(
         Guid id, 
         bool asNoTracking = false,
         EntityIncludeLevel entityIncludeLevel = EntityIncludeLevel.Minimal, 

@@ -2,7 +2,7 @@
 
 namespace Bfs.Iop.DataAccess.Contracts;
 
-public interface IIopPersonsService : IAuthorizedEntityService
+public interface IIopPersonsService : IAuthorizedResourceService
 {
     Task<Guid> AddIopPerson(IopPersonModel iopPersonModel, CancellationToken cancellationToken);
 

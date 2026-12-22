@@ -709,7 +709,7 @@ internal sealed class IopConceptsServiceTests
 
         var publicationLevelPolicyService = Substitute.For<IPublicationLevelPolicyService>();
 
-        var publishableEntityAuthorizationService = new PublishableEntityAuthorizationService(
+        var publishableResourceAuthorizationService = new PublishableResourceAuthorizationService(
             userContextService,
             publicationLevelPolicyService,
             registrationStatusPolicyService);
@@ -719,11 +719,11 @@ internal sealed class IopConceptsServiceTests
         var agentsService = new AgentsService(
             dbContext, 
             vocabulariesService,
-            publishableEntityAuthorizationService, 
+            publishableResourceAuthorizationService, 
             userContextService,
             new InlineValidator<AgentInputModel>());
 
-        var personsService = new IopPersonsService(dbContext, publishableEntityAuthorizationService, userContextService);       
+        var personsService = new IopPersonsService(dbContext, publishableResourceAuthorizationService, userContextService);       
 
         return new(
             dbContext,
@@ -734,7 +734,7 @@ internal sealed class IopConceptsServiceTests
             Substitute.For<IIopConceptsValidationService>(),
             publicationLevelPolicyService,
             registrationStatusPolicyService,
-            publishableEntityAuthorizationService,
+            publishableResourceAuthorizationService,
             Substitute.For<IIdentifierGenerator>(),
             Options.Create(new I14YOptions { IriBaseUrl = BaseIriUrl }));
     }
