@@ -1,10 +1,10 @@
 ﻿using Bfs.Iop.Common.Api.Attributes;
 using Bfs.Iop.DataAccess.Relational2TripleStore;
+using Bfs.Iop.DataAccess.Relational2TripleStore.Contracts;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Bfs.Iop.Core.Api.Controllers;
 
@@ -13,32 +13,40 @@ namespace Bfs.Iop.Core.Api.Controllers;
 public class TripleStoreController : ControllerBase
 {
     private readonly IAgentsImporter _agentsImporter;
-    private readonly IVocabulariesImporter _vocabulariesImporter;
+    private readonly IImportJobRunner _importJobRunner;
+    private readonly IImportReportStore _importReportStore;
 
     public TripleStoreController(
         IAgentsImporter agentsImporter,
-        IVocabulariesImporter vocabulariesImporter)
+        IImportJobRunner importJobRunner,
+        IImportReportStore importReportStore)
     {
         _agentsImporter = agentsImporter;
-        _vocabulariesImporter = vocabulariesImporter;
+        _importJobRunner = importJobRunner;
+        _importReportStore = importReportStore;
     }
 
-    [Authorize]
-    [HttpPost("agents/to-triple-store/{id:guid}")]
-    [Ok(typeof(object))]
-    public async Task<IActionResult> PostAgentAsync(Guid id, CancellationToken cancellationToken)
+    //[Authorize]
+    [HttpPost("import")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [Unauthorized]
+    [Conflict]
+    public IActionResult PostImport()
     {
-        var result = await _agentsImporter.ImportAgentAsync(id, cancellationToken);
-        return Ok(result);
+        return _importJobRunner.TryStart()
+            ? Accepted()
+            : Conflict("An import is already running.");
     }
 
-    [Authorize]
-    [HttpPost("agents/to-triple-store")]
-    [Ok(typeof(object))]
-    public async Task<IActionResult> PostAgentsAsync(CancellationToken cancellationToken)
+    //[Authorize]
+    [HttpGet("import/report")]
+    [Ok(typeof(ImportReport))]
+    [NotFound]
+    [Unauthorized]
+    public IActionResult GetImportReport()
     {
-        var result = await _agentsImporter.ImportAgentsAsync(cancellationToken);
-        return Ok(result);
+        var report = _importReportStore.Get();
+        return report is null ? NotFound() : Ok(report);
     }
 
     [HttpGet("agents/ttl/{id:guid}")]
@@ -47,14 +55,5 @@ public class TripleStoreController : ControllerBase
     {
         var text = _agentsImporter.ExportAgent(id);
         return Content(text, "text/turtle");
-    }
-
-    //[Authorize]
-    [HttpPost("vocabularyConfigs/to-triple-store")]
-    [Ok(typeof(object))]
-    public async Task<IActionResult> PostVocabularyConfigsAsync(CancellationToken cancellationToken)
-    {
-        var result = await _vocabulariesImporter.ImportVocabulariesAsync(cancellationToken);
-        return Ok(result);
     }
 }

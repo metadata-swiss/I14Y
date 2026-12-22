@@ -5,6 +5,7 @@ using Bfs.Iop.DataAccess.Contracts;
 using Bfs.Iop.DataAccess.Relational;
 using Bfs.Iop.DataAccess.Relational.Extensions;
 using Bfs.Iop.DataAccess.Relational.Mappings;
+using Bfs.Iop.DataAccess.Relational2TripleStore.Contracts;
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.DataAccess.TripleStore.Helpers;
 using Bfs.Iop.DataAccess.TripleStore.Mappings;
@@ -227,13 +228,4 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         return UriHelper.CreateUriForCodeListEntry(conceptId, value);
     }
-}
-
-public interface IAgentsImporter
-{
-    Task<ImportResult> ImportAgentAsync(Guid id, CancellationToken cancellationToken);
-
-    Task<ImportResult> ImportAgentsAsync(CancellationToken cancellationToken);
-
-    string ExportAgent(Guid id);
 }

@@ -5,6 +5,7 @@ using Bfs.Iop.DataAccess.TripleStore.Extensions;
 using Bfs.Iop.DataAccess.TripleStore.Helpers;
 using Bfs.Iop.DataAccess.TripleStore.Mappings;
 using Bfs.Iop.DataAccess.TripleStore.Rdf;
+using Bfs.Iop.DataAccess.Relational2TripleStore.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Semiodesk.Trinity;
 
@@ -26,8 +27,6 @@ internal sealed class VocabulariesImporter : IVocabulariesImporter
 
     public async Task<ImportResult> ImportVocabulariesAsync(CancellationToken cancellationToken = default)
     {
-        _store.ExecuteNonQuery(new SparqlUpdate("DROP ALL"));
-
         var failedItems = new Dictionary<string, string>();
 
         var vocabularyConfigs = await _dbContext.VocabularyConfigs.ToListAsync(cancellationToken);
@@ -115,9 +114,4 @@ internal sealed class VocabulariesImporter : IVocabulariesImporter
         config.VocabularyIdentifier = item.VocabularyIdentifier;
         config.Commit();
     }
-}
-
-public interface IVocabulariesImporter
-{
-    Task<ImportResult> ImportVocabulariesAsync(CancellationToken cancellationToken = default);
 }
