@@ -40,7 +40,7 @@ public class TripleStoreController : ControllerBase
 
     //[Authorize]
     [HttpGet("import/report")]
-    [Ok(typeof(ImportReport))]
+    [Ok(typeof(object))]
     [NotFound]
     [Unauthorized]
     public IActionResult GetImportReport()
