@@ -5,23 +5,21 @@ namespace Bfs.Iop.DataAccess.TripleStore.Helpers;
 
 internal static class UriHelper
 {
-    public static UriRef CreateUriForResource<TResource>(Guid id) where TResource : MainResource
+    public static UriRef CreateUriForResource<TResource>(Guid id) where TResource : MainResource, IRdfDataResource
     {
-        var (baseUri, rdfResourceName) = GetResourceInfo<TResource>();
+        var ns = RdfOntology.MdsData.Namespace.TrimEnd("#").TrimEnd("/");
 
-        var ns = baseUri.TrimEnd("#").TrimEnd("/");
-
-        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}/{id}");
+        return new UriRef($"{ns}/{TResource.DataPathSegment}/{id}");
     }
 
-    public static UriRef CreateUriForResource(UriRef baseUri, string rdfResourceName)
+    public static UriRef CreateUriForResource(UriRef baseUri, string uriSegment)
     {
         ArgumentNullException.ThrowIfNull(baseUri, nameof(baseUri));
-        ArgumentException.ThrowIfNullOrWhiteSpace(rdfResourceName, nameof(rdfResourceName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(uriSegment, nameof(uriSegment));
 
         var ns = baseUri.AbsoluteUri.TrimEnd("#").TrimEnd("/");
 
-        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}");
+        return new UriRef($"{ns}/{uriSegment.ToLowerInvariant()}");
     }
 
     public static UriRef CreateUriForCodeListEntry(Guid conceptId, string codeListEntryCode)
@@ -30,16 +28,5 @@ internal static class UriHelper
 
         var conceptUri = CreateUriForResource<IopConcept>(conceptId);
         return new UriRef($"{conceptUri.AbsoluteUri}/{Uri.EscapeDataString(codeListEntryCode)}");
-    }
-
-    private static (string baseUri, string rdfResourceName) GetResourceInfo<TResource>() where TResource : MainResource
-    {
-        return typeof(TResource) switch
-        {
-            var type when type == typeof(Agent) => (Agent.RdfNamespace, Agent.RdfResourceName),
-            var type when type == typeof(IopConcept) => (IopConcept.RdfNamespace, IopConcept.RdfResourceName),
-            var type when type == typeof(VocabularyConfig) => (VocabularyConfig.RdfNamespace, VocabularyConfig.RdfResourceName),
-            _ => throw new NotSupportedException($"Creating resources of type {typeof(TResource).Name} is not supported.")
-        };
     }
 }

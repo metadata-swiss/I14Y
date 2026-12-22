@@ -2,12 +2,9 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
+[RdfClass(RdfOntology.Mds.CodeListEntryClass)]
 internal sealed partial class CodeListEntry : Resource
 {
-    public const string RdfNamespace = RdfOntology.MdsData.Namespace;
-    public const string RdfResourceName = "CodeListEntry";
-
     public CodeListEntry(UriRef uri) : base(uri)
     { }
 

@@ -2,11 +2,10 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfNamespace}{RdfResourceName}")]
+[RdfClass(RdfOntology.VCard.VCardClass)]
 internal partial class VCard : Resource
 {
-    public const string RdfNamespace = RdfOntology.VCard.Namespace;
-    public const string RdfResourceName = "VCard";
+    public const string UriSegment = "vcard";
 
     public VCard(UriRef uri) : base(uri)
     { }

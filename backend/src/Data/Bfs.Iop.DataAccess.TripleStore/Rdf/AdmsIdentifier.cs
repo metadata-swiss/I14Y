@@ -2,11 +2,10 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfNamespace}{RdfResourceName}")]
+[RdfClass(RdfOntology.Adms.IdentifierClass)]
 internal partial class AdmsIdentifier : Resource
 {
-    public const string RdfNamespace = RdfOntology.Adms.Namespace;
-    public const string RdfResourceName = "Identifier";
+    public const string UriSegment = "identifier";
 
     public AdmsIdentifier(UriRef uri) : base(uri)
     { }

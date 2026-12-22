@@ -16,7 +16,7 @@ internal static class AgentMappingExtensions
 
         if (!string.IsNullOrWhiteSpace(input.Uid))
         {
-            var admsIdentifierUri = UriHelper.CreateUriForResource(agent.Uri, $"{AdmsIdentifier.RdfResourceName}_0");
+            var admsIdentifierUri = UriHelper.CreateUriForResource(agent.Uri, $"{AdmsIdentifier.UriSegment}_0");
             var admsIdentifier = agent.Model.CreateResource<AdmsIdentifier>(admsIdentifierUri);
 
             admsIdentifier.Notation = input.Uid;
@@ -25,7 +25,7 @@ internal static class AgentMappingExtensions
             agent.AdmsIdentifiers.Add(admsIdentifier);
         }
 
-        agent.ContactPoint ??= agent.Model.CreateResource<VCard>(UriHelper.CreateUriForResource(agent.Uri, VCard.RdfResourceName));
+        agent.ContactPoint ??= agent.Model.CreateResource<VCard>(UriHelper.CreateUriForResource(agent.Uri, VCard.UriSegment));
         agent.ContactPoint.MapFromVCardModel(input.ContactPoint);
 
         agent.Description.MapFromMultiLanguageModel(input.Description);

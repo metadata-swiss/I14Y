@@ -24,6 +24,7 @@ internal static class RdfOntology
         public const string Namespace = "http://www.w3.org/ns/adms#";
 
         public const string Identifier = $"{Namespace}identifier";
+        public const string IdentifierClass = $"{Namespace}Identifier";
         public const string SchemeAgency = $"{Namespace}schemeAgency";
     }
 
@@ -63,10 +64,14 @@ internal static class RdfOntology
 
         public const string Code = $"{Namespace}code";
         public const string CodeListEntries = $"{Namespace}codeListEntries";
+        public const string CodeListEntryClass = $"{Namespace}CodeListEntry";
         public const string Concept = $"{Namespace}concept";
+        public const string ConceptClass = $"{Namespace}Concept";
         public const string CreationType = $"{Namespace}creationType";
         public const string Name = $"{Namespace}name";
+        public const string OrganizationClass = $"{Namespace}Organization";
         public const string SpatialCH = $"{Namespace}spatialCH";
+        public const string VocabularyConfigClass = $"{Namespace}VocabularyConfig";
         public const string VocabularyIdentifier = $"{Namespace}vocabularyIdentifier";
     }
 
@@ -108,6 +113,7 @@ internal static class RdfOntology
         public const string Prefix = "vcard";
         public const string Namespace = "http://www.w3.org/2006/vcard/ns#";
 
+        public const string AddressClass = $"{Namespace}Address";
         public const string CountryName = $"{Namespace}country-name";
         public const string Fn = $"{Namespace}fn";
         public const string HasAddress = $"{Namespace}hasAddress";
@@ -118,5 +124,6 @@ internal static class RdfOntology
         public const string PostalCode = $"{Namespace}postal-code";
         public const string Region = $"{Namespace}region";
         public const string StreetAddress = $"{Namespace}street-address";
+        public const string VCardClass = $"{Namespace}VCard";
     }
 }

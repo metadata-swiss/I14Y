@@ -1,4 +1,4 @@
-﻿using Bfs.Iop.DataAccess.Contracts;
+using Bfs.Iop.DataAccess.Contracts;
 using Bfs.Iop.DataAccess.Relational;
 using Bfs.Iop.DataAccess.Relational.Mappings;
 using Bfs.Iop.DataAccess.TripleStore.Extensions;
@@ -39,7 +39,9 @@ internal sealed class VocabulariesImporter : IVocabulariesImporter
             {
                 var conceptId = _dbContext.IopConcepts.Single(x => x.Identifiers.Contains(item.ConceptIdentifier) && x.Version == item.ConceptVersion).Id;
                 
-                if (!_store.ResourceExists<IopConcept>(conceptId))
+                var conceptModel = _store.GetModel(UriHelper.CreateUriForResource<IopConcept>(conceptId));
+
+                if (conceptModel is null || conceptModel.IsEmpty)
                 {
                     var dbConcept = _dbContext.IopConcepts
                         .Include(x => x.CodeListEntries)

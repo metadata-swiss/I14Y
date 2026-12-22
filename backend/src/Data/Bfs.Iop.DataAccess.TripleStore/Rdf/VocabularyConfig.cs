@@ -2,11 +2,10 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
-internal sealed partial class VocabularyConfig : MainResource
+[RdfClass(RdfOntology.Mds.VocabularyConfigClass)]
+internal sealed partial class VocabularyConfig : MainResource, IRdfDataResource
 {
-    public const string RdfNamespace = RdfOntology.MdsData.Namespace;
-    public const string RdfResourceName = "VocabularyConfig";
+    public static string DataPathSegment => "vocabularyconfig";
 
     public VocabularyConfig(UriRef uri) : base(uri)
     { }

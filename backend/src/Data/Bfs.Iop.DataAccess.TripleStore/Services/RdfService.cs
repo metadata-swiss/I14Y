@@ -30,6 +30,8 @@ internal abstract class RdfService<TResource> : AuthorizedResourceServiceBase<TR
             resource.ModifiedAt = DateTime.UtcNow;
         }
 
+        // Trinity uses a NoOpTransaction, so these commits are not atomic:
+        // if a later commit fails, the graph can be left partially written.
         // Get all the child Resources to commit them before the main resource.
         foreach (var child in resource.GetResourceProperties())
         {

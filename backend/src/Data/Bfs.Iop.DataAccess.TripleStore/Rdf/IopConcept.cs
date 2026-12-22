@@ -2,11 +2,10 @@
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
-internal partial class IopConcept : MainResource
+[RdfClass(RdfOntology.Mds.ConceptClass)]
+internal partial class IopConcept : MainResource, IRdfDataResource
 {
-    public const string RdfNamespace = RdfOntology.MdsData.Namespace;
-    public const string RdfResourceName = "Concept";
+    public static string DataPathSegment => "concept";
 
     public IopConcept(UriRef uri) : base(uri)
     { }

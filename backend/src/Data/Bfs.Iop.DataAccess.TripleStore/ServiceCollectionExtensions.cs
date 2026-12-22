@@ -21,6 +21,8 @@ public static class ServiceCollectionExtensions
         var options = configuration.GetSection(TripleStoreOptions.SectionName).Get<TripleStoreOptions>()
             ?? throw new InvalidOperationException($"Configuration section '{TripleStoreOptions.SectionName}' is missing.");
 
+        options.Validate();
+
         var connectionString = options.GetConnectionString();
 
         services.AddScoped(_ => StoreFactory.CreateStore(connectionString));

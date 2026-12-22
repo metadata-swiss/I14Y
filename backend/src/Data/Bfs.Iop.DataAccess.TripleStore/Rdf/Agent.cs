@@ -2,11 +2,10 @@ using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfOntology.Mds.Namespace}{RdfResourceName}")]
-internal partial class Agent : MainResource
+[RdfClass(RdfOntology.Mds.OrganizationClass)]
+internal partial class Agent : MainResource, IRdfDataResource
 {
-    public const string RdfNamespace = RdfOntology.MdsData.Namespace;
-    public const string RdfResourceName = "Organization";
+    public static string DataPathSegment => "organization";
 
     public Agent(UriRef uri) : base(uri)
     { }

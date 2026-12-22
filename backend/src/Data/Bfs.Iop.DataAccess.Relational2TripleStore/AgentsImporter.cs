@@ -159,7 +159,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         agent.Identifier = model.Identifier;
 
-        agent.ContactPoint ??= agent.Model.CreateResource<RdfVcard>(UriHelper.CreateUriForResource(agent.Uri, RdfVcard.RdfResourceName));
+        agent.ContactPoint ??= agent.Model.CreateResource<RdfVcard>(UriHelper.CreateUriForResource(agent.Uri, RdfVcard.UriSegment));
         agent.ContactPoint.MapFromVCardModel(model.ContactPoint!);
 
         agent.PrefLabel.MapFromMultiLanguageModel(model.PrefLabel);
@@ -198,7 +198,7 @@ internal sealed class AgentsImporter : IAgentsImporter
 
         if (!string.IsNullOrWhiteSpace(model.Uid))
         {
-            var admsIdentifierUri = UriHelper.CreateUriForResource(agent.Uri, $"{AdmsIdentifier.RdfResourceName}_0");
+            var admsIdentifierUri = UriHelper.CreateUriForResource(agent.Uri, $"{AdmsIdentifier.UriSegment}_0");
             var admsIdentifier = agent.Model.CreateResource<AdmsIdentifier>(admsIdentifierUri);
 
             admsIdentifier.Notation = model.Uid;

@@ -41,15 +41,14 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
         return Task.FromResult(agent.Id);
     }
 
-    public Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
     {
         EnsureUserCanDeleteResources();
 
-        var uri = UriHelper.CreateUriForResource<Agent>(id);
+        var agent = await GetEnsuredResourceForAuthorization(id, cancellationToken);
+        EnsureUserCanDeleteResource(agent);
 
-        _store.RemoveModel(uri);
-
-        return Task.CompletedTask;
+        _store.RemoveModel(agent.Model.Uri);
     }
 
     public Task<AgentModel> GetAgent(Guid id, CancellationToken cancellationToken = default)
@@ -87,7 +86,7 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
         var uri = UriHelper.CreateUriForResource<Agent>(id);
         var model = _store.GetModel(uri);
 
-        if (!model.ContainsResource(uri))
+        if (model is null || !model.ContainsResource(uri))
         {
             throw new NotFoundException("No resource has been found.");
         }
