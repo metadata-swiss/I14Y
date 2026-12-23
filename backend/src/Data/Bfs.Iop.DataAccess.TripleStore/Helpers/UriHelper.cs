@@ -1,36 +1,32 @@
 ﻿using Bfs.Iop.DataAccess.TripleStore.Rdf;
-using Microsoft.AspNetCore.Http;
 using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Helpers;
 
 internal static class UriHelper
 {
-    public static UriRef CreateUriForMainResource(string baseUri, string rdfResourceName, Guid id)
+    public static UriRef CreateUriForResource<TResource>(Guid id) where TResource : MainResource, IRdfDataResource
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(baseUri, nameof(baseUri));
-        ArgumentException.ThrowIfNullOrWhiteSpace(rdfResourceName, nameof(rdfResourceName));
+        var ns = RdfOntology.MdsData.Namespace.TrimEnd("#").TrimEnd("/");
 
-        var ns = baseUri.TrimEnd("#").TrimEnd("/");
-
-        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}/{id}");
+        return new UriRef($"{ns}/{TResource.DataPathSegment}/{id}");
     }
 
-    public static UriRef CreateUriForResource(UriRef baseUri, string rdfResourceName)
+    public static UriRef CreateUriForResource(UriRef baseUri, string uriSegment)
     {
         ArgumentNullException.ThrowIfNull(baseUri, nameof(baseUri));
-        ArgumentException.ThrowIfNullOrWhiteSpace(rdfResourceName, nameof(rdfResourceName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(uriSegment, nameof(uriSegment));
 
         var ns = baseUri.AbsoluteUri.TrimEnd("#").TrimEnd("/");
 
-        return new UriRef($"{ns}/{rdfResourceName.ToLowerInvariant()}");
+        return new UriRef($"{ns}/{uriSegment.ToLowerInvariant()}");
     }
 
-    public static UriRef CreateUriForCodeListEntry(Guid conceptId, string codeListEntryValue)
+    public static UriRef CreateUriForCodeListEntry(Guid conceptId, string codeListEntryCode)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(codeListEntryValue, nameof(codeListEntryValue));
+        ArgumentException.ThrowIfNullOrWhiteSpace(codeListEntryCode, nameof(codeListEntryCode));
 
-        var conceptUri = CreateUriForMainResource(IopConcept.RdfNamespace, IopConcept.RdfResourceName, conceptId);
-        return new UriRef($"{conceptUri.AbsoluteUri}/{Uri.EscapeDataString(codeListEntryValue)}");
+        var conceptUri = CreateUriForResource<IopConcept>(conceptId);
+        return new UriRef($"{conceptUri.AbsoluteUri}/{Uri.EscapeDataString(codeListEntryCode)}");
     }
 }

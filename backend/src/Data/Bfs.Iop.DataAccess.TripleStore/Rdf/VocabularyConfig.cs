@@ -1,19 +1,18 @@
-﻿using Semiodesk.Trinity;
+using Semiodesk.Trinity;
 
 namespace Bfs.Iop.DataAccess.TripleStore.Rdf;
 
-[RdfClass($"{RdfNamespace}{RdfResourceName}")]
-internal sealed partial class VocabularyConfig : MainResource
+[RdfClass(RdfOntology.Mds.Classes.VocabularyConfig)]
+internal sealed partial class VocabularyConfig : MainResource, IRdfDataResource
 {
-    public const string RdfNamespace = RdfOntology.Mds.Namespace;
-    public const string RdfResourceName = "VocabularyConfig";
+    public static string DataPathSegment => "vocabularyconfig";
 
     public VocabularyConfig(UriRef uri) : base(uri)
     { }
 
-    [RdfProperty(RdfOntology.Mds.ConceptId)]
-    public partial Guid ConceptId { get; set; }
+    [RdfProperty(RdfOntology.Mds.Properties.Concept)]
+    public partial UriRef Concept { get; set; }
 
-    [RdfProperty(RdfOntology.Mds.VocabularyIdentifier)]
+    [RdfProperty(RdfOntology.Mds.Properties.VocabularyIdentifier)]
     public required partial string VocabularyIdentifier { get; set; }
 }

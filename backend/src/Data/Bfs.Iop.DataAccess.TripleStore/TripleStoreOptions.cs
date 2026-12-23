@@ -14,6 +14,14 @@ internal sealed class TripleStoreOptions
 
     public string? Dataset { get; init; }
 
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Provider) || string.IsNullOrWhiteSpace(Host) || string.IsNullOrWhiteSpace(Dataset))
+        {
+            throw new InvalidOperationException($"Configuration section '{SectionName}' requires '{nameof(Provider)}', '{nameof(Host)}' and '{nameof(Dataset)}'.");
+        }
+    }
+
     public string GetConnectionString()
     {
         if (Username?.Contains(';') == true || Password?.Contains(';') == true)

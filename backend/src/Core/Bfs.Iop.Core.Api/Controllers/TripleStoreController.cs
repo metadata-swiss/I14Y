@@ -1,10 +1,13 @@
 ﻿using Bfs.Iop.Common.Api.Attributes;
+using Bfs.Iop.DataAccess.Abstractions.Exceptions;
 using Bfs.Iop.DataAccess.Relational2TripleStore;
+using Bfs.Iop.DataAccess.Relational2TripleStore.Contracts;
+using Bfs.Iop.Infrastructure.Security;
+using Bfs.Iop.Infrastructure.Security.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Bfs.Iop.Core.Api.Controllers;
 
@@ -12,29 +15,49 @@ namespace Bfs.Iop.Core.Api.Controllers;
 [Route("api/[controller]")]
 public class TripleStoreController : ControllerBase
 {
+    private readonly IUserContextService _userContextService;
     private readonly IAgentsImporter _agentsImporter;
+    private readonly IImportJobRunner _importJobRunner;
+    private readonly IImportReportStore _importReportStore;
 
-    public TripleStoreController(IAgentsImporter agentsImporter)
+    public TripleStoreController(
+        IUserContextService userContextService,
+        IAgentsImporter agentsImporter,
+        IImportJobRunner importJobRunner,
+        IImportReportStore importReportStore)
     {
+        _userContextService = userContextService;
         _agentsImporter = agentsImporter;
+        _importJobRunner = importJobRunner;
+        _importReportStore = importReportStore;
     }
 
     [Authorize]
-    [HttpPost("agents/to-triple-store/{id:guid}")]
-    [Ok(typeof(object))]
-    public async Task<IActionResult> PostAgentAsync(Guid id, CancellationToken cancellationToken)
+    [HttpPost("import")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [Unauthorized]
+    [Conflict]
+    public IActionResult PostImport()
     {
-        var result = await _agentsImporter.ImportAgentAsync(id, cancellationToken);
-        return Ok(result);
+        if (_userContextService.GetUserBusinessRole() != BusinessRole.InteroperabilityService)
+        {
+            throw new ForbiddenException("Only users with the InteroperabilityService role can trigger an import.");
+        }
+
+        return _importJobRunner.TryStart()
+            ? Accepted()
+            : throw new ConflictException("An import is already running.");
     }
 
     [Authorize]
-    [HttpPost("agents/to-triple-store")]
+    [HttpGet("import/report")]
     [Ok(typeof(object))]
-    public async Task<IActionResult> PostAgentsAsync(CancellationToken cancellationToken)
+    [NotFound]
+    [Unauthorized]
+    public IActionResult GetImportReport()
     {
-        var result = await _agentsImporter.ImportAllAgentsAsync(cancellationToken);
-        return Ok(result);
+        var report = _importReportStore.Get();
+        return report is null ? NotFound() : Ok(report);
     }
 
     [HttpGet("agents/ttl/{id:guid}")]
