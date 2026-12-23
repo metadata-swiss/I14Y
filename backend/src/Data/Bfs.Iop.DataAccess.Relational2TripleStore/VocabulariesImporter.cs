@@ -87,7 +87,7 @@ internal sealed class VocabulariesImporter : IVocabulariesImporter
 
         foreach (var item in relationalConcept.CodeListEntries!)
         {
-            var entryUri = UriHelper.CreateUriForCodeListEntry(item.Id, item.Code);
+            var entryUri = UriHelper.CreateUriForCodeListEntry(relationalConcept.Id, item.Code);
             var entry = concept.Model.CreateResource<CodeListEntry>(entryUri);
             entry.Code = item.Code;
             entry.Name.MapFromMultiLanguageModel(item.Name.MapToMultiLanguageModel());

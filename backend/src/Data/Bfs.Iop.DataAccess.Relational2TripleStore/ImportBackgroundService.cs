@@ -60,7 +60,9 @@ internal sealed class ImportBackgroundService : BackgroundService
             await RunSectionAsync(report, reportStore, "Agents",
                 ct => services.GetRequiredService<IAgentsImporter>().ImportAgentsAsync(ct), cancellationToken);
 
-            report.Status = report.Sections.Any(x => x.Error is not null) ? ImportStatus.Failed : ImportStatus.Completed;
+            report.Status = report.Sections.Any(x => x.Error is not null || x.FailureCount > 0) 
+                ? ImportStatus.Failed 
+                : ImportStatus.Completed;
         }
         catch (Exception ex)
         {

@@ -43,8 +43,6 @@ internal sealed class AgentsService : RdfService<Agent>, IRdfAgentsService
 
     public async Task DeleteAgent(Guid id, CancellationToken cancellationToken = default)
     {
-        EnsureUserCanDeleteResources();
-
         var agent = await GetEnsuredResourceForAuthorization(id, cancellationToken);
         EnsureUserCanDeleteResource(agent);
 
