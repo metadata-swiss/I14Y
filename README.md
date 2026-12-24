@@ -58,6 +58,11 @@ How to add new modules:
 - New backend module: add project(s) under backend/src/<domain>, reference from backend/i14y.slnx, and align with existing API/library/test split.
 - New frontend module: add under frontend/<app>, keep app-local api-client usage pattern, and integrate with CI workflow conventions.
 
+
+### Further documentation
+
+The documentation on the system architecture, including specification and design decisions is maintained in a separate repository https://github.com/metadata-swiss/I14Y-docs (premission required). 
+
 ## API Client Generation Flow
 
 1. Run backend/src/Admin/Bfs.Iop.Admin.Api.ClientGenerator to generate TypeScript client sources.
